@@ -1,3 +1,4 @@
+import PebbleHelper from './components/helper/PebbleHelper'
 import NavBar from './components/sections/NavBar.jsx'
 import Hero from './components/sections/Hero.jsx'
 import PebbleReveal from './components/sections/PebbleReveal'
@@ -24,6 +25,7 @@ export default function App() {
         <CTASection />
       </main>
       <Footer />
+      <PebbleHelper />
     </div>
   )
 }

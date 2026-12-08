@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@ai-sdk/react": "^3.0.346",
+    "@ai-sdk/react": "^4.0.196",
     "ai": "^7.1.1",
     "clsx": "^2.1.1",
     "react": "^19.2.8",

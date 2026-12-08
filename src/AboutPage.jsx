@@ -1,3 +1,4 @@
+import PebbleHelper from './components/helper/PebbleHelper'
 import NavBar from './components/sections/NavBar.jsx'
 import AboutHero from './components/sections/AboutHero.jsx'
 import WhyWeExist from './components/sections/WhyWeExist.jsx'
@@ -16,6 +17,7 @@ export default function AboutPage() {
         <CTASection />
       </main>
       <Footer />
+      <PebbleHelper />
     </div>
   )
 }

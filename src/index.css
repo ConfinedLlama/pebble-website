@@ -58,8 +58,8 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    /* stop the sticky header from covering anchor targets */
-    scroll-padding-top: 6rem;
+    /* the sticky header is 4rem tall plus a 1px border; anchor targets land just below it */
+    scroll-padding-top: calc(4rem + 1px);
   }
 
   body {

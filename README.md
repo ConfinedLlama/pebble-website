@@ -1,19 +1,21 @@
 # Pebble - landing page
 
-Static marketing site. **No backend.** It builds to plain HTML/CSS/JS and links
-out to the physiotherapist dashboard once that exists.
+Marketing site for Pebble, deployed on Vercel at pebble.sg.
+The pages are static HTML/CSS/JS.
+The only server code is one function, `api/chat.ts`, behind the Pebble helper.
 
 ## Run it
 
 ```bash
-
 npm install
-npm run dev      # http://localhost:5173
-npm run build    # -> dist/  (deploy this folder anywhere: Vercel, Netlify, S3, nginx)
-npm run preview  # serve the built dist/ locally
+npm run dev        # pages only, http://localhost:5173 (the helper cannot answer here)
+vercel env pull    # once, to get the AI Gateway token into .env.local
+vercel dev         # pages plus the helper's API, http://localhost:3000
+npm run build      # type-check, then build to dist/
+npm run typecheck
 ```
 
-Requires Node 20.19+ or 22.12+ (Vite 8).
+Requires Node 22 or newer.
 
 ## Stack
 
@@ -21,10 +23,47 @@ Requires Node 20.19+ or 22.12+ (Vite 8).
 |---|---|
 | React | 19.2 |
 | Vite | 8.2 |
+| TypeScript | 7, alongside the original JSX (`allowJs`) |
 | Tailwind CSS | 4.3 (via `@tailwindcss/vite` - no `tailwind.config.js`, no PostCSS config) |
+| AI SDK | 7, with `@ai-sdk/react` for the helper |
 
 Tailwind v4 is CSS-first: the design tokens live in the `@theme` block at the
 top of `src/index.css`. Change a colour there and it changes site-wide.
+
+The project follows the shadcn layout: `components.json`, the `@/` alias for `src/`, shared UI in `src/components/ui`, and `cn()` in `src/lib/utils.ts`.
+New shadcn components can be added with `npx shadcn@latest add <name>`.
+
+## Colours: the Mint design package
+
+`src/styles/mint/` holds the Mint package as delivered (colour tokens, Tailwind theme, grain gradient and its README).
+The site's `brand` and `ink` scales in `src/index.css` are built on those tokens, so existing utilities such as `bg-brand-700` and `text-ink-600` are Mint colours.
+The Mint tokens are also available directly, for example `bg-sparrow-paper` or `text-sparrow-ink`, and `.sparrow-mint-bg` gives the gradient with grain.
+
+## The pebble scroll reveal
+
+`src/components/ui/iris-scroll.tsx` is a scroll-driven section: a line of text with the Pebble mark set into it like a word.
+Scrolling cracks the mark open along its seam and grows a pebble-shaped window from it until the scene behind fills the screen.
+The window is a CSS mask made from the traced silhouette in `src/components/brand/pebble-paths.ts`.
+`src/components/sections/PebbleReveal.tsx` uses it on the home page, opening onto the patient's phone.
+It respects `prefers-reduced-motion`.
+
+## The Pebble helper
+
+The little pebble in the bottom corner (`src/components/helper/`) is a chat helper.
+It answers from a fixed set of facts written in `api/chat.ts`, so update those facts when the site's copy changes.
+It can call one tool, `goToSection`, which the browser runs to scroll to the part of the site it is talking about.
+Conversations are kept in `sessionStorage` for the visit only.
+
+The function calls models through Vercel AI Gateway, authenticated by the deployment's OIDC token, so there is no API key to manage.
+Two environment variables, both optional, choose the models:
+
+| Variable | Default | |
+|---|---|---|
+| `PEBBLE_HELPER_MODEL` | `google/gemini-2.5-flash` | Main model, any AI Gateway model id |
+| `PEBBLE_HELPER_FALLBACKS` | `openai/gpt-5-mini` | Comma-separated models tried if the main one fails |
+
+The defaults run on the AI Gateway free tier, which is rate limited (about 5 requests a minute per model).
+For real traffic, add AI Gateway credit to the Vercel team and set `PEBBLE_HELPER_MODEL=anthropic/claude-haiku-5.5`.
 
 ## Wiring up the app (the only file you need to touch)
 
