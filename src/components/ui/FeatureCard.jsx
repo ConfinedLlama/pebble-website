@@ -10,7 +10,7 @@ export default function FeatureCard({
 }) {
   return (
     <div
-      className={`group rounded-2xl border border-ink-200 bg-white p-6 transition-shadow duration-200 hover:shadow-[0_8px_30px_-12px_rgba(14,28,37,0.18)] ${className}`}
+      className={`group rounded-2xl border border-ink-200 bg-white p-6 transition-shadow duration-200 hover:shadow-[0_8px_30px_-12px_rgba(14,42,36,0.18)] ${className}`}
     >
       <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-700 ring-1 ring-brand-100">
         <Icon name={icon} className="h-5 w-5" />

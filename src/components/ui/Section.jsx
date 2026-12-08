@@ -2,17 +2,17 @@ import Container from './Container.jsx'
 
 /**
  * A page section with consistent vertical spacing.
- * tone: 'white' | 'muted' | 'brand'
+ * tone: 'paper' | 'muted' | 'mint'
  */
 const tones = {
-  white: 'bg-white',
-  muted: 'bg-ink-50',
-  brand: 'bg-brand-800 text-brand-50',
+  paper: 'bg-sparrow-paper',
+  muted: 'bg-sparrow-mist',
+  mint: 'sparrow-mint-bg',
 }
 
 export default function Section({
   id,
-  tone = 'white',
+  tone = 'paper',
   className = '',
   children,
 }) {

@@ -3,13 +3,8 @@ import Reveal from '../ui/Reveal.jsx'
 
 export default function AboutHero() {
   return (
-    <section className="relative overflow-hidden bg-white pt-16 pb-4 sm:pt-20">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[360px] bg-linear-to-b from-brand-50 to-white"
-      />
-
-      <Container className="relative">
+    <section className="sparrow-mint-bg overflow-hidden pt-16 pb-20 sm:pt-20 sm:pb-24">
+      <Container>
         <Reveal className="max-w-3xl">
           <span className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-700">
             About

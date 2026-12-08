@@ -29,7 +29,7 @@ export default function DashboardMock({ className = '' }) {
   return (
     <div
       aria-hidden="true"
-      className={`w-full overflow-hidden rounded-2xl border border-ink-200 bg-white shadow-[0_24px_70px_-30px_rgba(14,28,37,0.45)] ${className}`}
+      className={`w-full overflow-hidden rounded-2xl border border-ink-200 bg-white shadow-[0_24px_70px_-30px_rgba(14,42,36,0.45)] ${className}`}
     >
       {/* window chrome */}
       <div className="flex items-center gap-2 border-b border-ink-100 bg-ink-50 px-4 py-3">

@@ -1,4 +1,7 @@
 @import "tailwindcss";
+@import "./styles/mint/colours.css";
+@import "./styles/mint/tailwind-theme.css";
+@import "./styles/mint/background.css";
 
 /* ---------------------------------------------------------------------------
    Design tokens. Tailwind v4 reads these and generates the matching utilities
@@ -9,29 +12,34 @@
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
     Roboto, Helvetica, Arial, sans-serif;
 
-  /* Accent - sampled from the Pebble logo. The only saturated colour here. */
-  --color-brand-50: #eefaf8;
-  --color-brand-100: #d2f3ef;
-  --color-brand-200: #a5e7e0;
-  --color-brand-300: #6ed7cd;
-  --color-brand-400: #35c6ba;  /* logo mark, bright teal */
-  --color-brand-500: #1caea3;
-  --color-brand-600: #0d8f85;
-  --color-brand-700: #0c7570;  /* buttons - 5.5:1 on white */
-  --color-brand-800: #125f66;  /* logo mark, deep teal */
-  --color-brand-900: #124c57;
+  /* Colours come from the Mint design package in src/styles/mint/.
+     The brand and ink scales below are built on its tokens, so every
+     existing utility (bg-brand-700, text-ink-600, ...) speaks Mint.
+     Exact Mint tokens are marked; the rest are steps between them. */
 
-  /* Neutrals - ink-800 is the exact grey of the logo wordmark */
-  --color-ink-50: #f6f8f9;
-  --color-ink-100: #eef1f3;
-  --color-ink-200: #dee4e7;
-  --color-ink-300: #c0cace;
-  --color-ink-400: #93a1a8;
-  --color-ink-500: #63737a;
-  --color-ink-600: #54636a;
-  --color-ink-700: #3f4c52;
-  --color-ink-800: #2f3e43;
-  --color-ink-900: #1c2226;
+  /* Accent: Pine */
+  --color-brand-50: #eef5f1;   /* Mint paper */
+  --color-brand-100: #deede6;  /* Mint mist */
+  --color-brand-200: #aedac4;  /* Mint mint */
+  --color-brand-300: #9ed3c1;  /* Mint seafoam */
+  --color-brand-400: #5fae96;
+  --color-brand-500: #2f8a72;
+  --color-brand-600: #1a7a63;
+  --color-brand-700: #0f6b57;  /* Mint pine - buttons, links */
+  --color-brand-800: #0a4f40;  /* Mint pine-deep - hover, pressed */
+  --color-brand-900: #083d32;
+
+  /* Neutrals: green-tinted, from Line through Slate to Ink */
+  --color-ink-50: #e6f0eb;
+  --color-ink-100: #d6e6de;
+  --color-ink-200: #c3dad0;    /* Mint line - borders, dividers */
+  --color-ink-300: #a3bcb3;
+  --color-ink-400: #6f8a82;
+  --color-ink-500: #5a756d;
+  --color-ink-600: #4a655d;    /* Mint slate - secondary text */
+  --color-ink-700: #2c4740;
+  --color-ink-800: #1b3831;
+  --color-ink-900: #0e2a24;    /* Mint ink - primary text */
 
   --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 
@@ -55,7 +63,7 @@
   }
 
   body {
-    background-color: #ffffff;
+    background-color: var(--sparrow-paper);
     color: var(--color-ink-700);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;

@@ -20,8 +20,8 @@ export default function NavBar() {
     <header
       className={`sticky top-0 z-50 transition-colors duration-200 ${
         scrolled
-          ? 'border-b border-ink-100 bg-white/90 backdrop-blur-sm'
-          : 'border-b border-transparent bg-white'
+          ? 'border-b border-ink-100 bg-sparrow-paper/90 backdrop-blur-sm'
+          : 'border-b border-transparent bg-sparrow-paper'
       }`}
     >
       <Container className="flex h-16 items-center justify-between gap-6">
@@ -66,7 +66,7 @@ export default function NavBar() {
       {open && (
         <div
           id="mobile-menu"
-          className="border-t border-ink-100 bg-white md:hidden"
+          className="border-t border-ink-100 bg-sparrow-paper md:hidden"
         >
           <Container className="flex flex-col gap-1 py-4">
             {nav.map((item) => (

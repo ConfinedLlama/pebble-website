@@ -31,7 +31,7 @@ export default function FounderCard({
 }) {
   return (
     <div
-      className={`flex h-full flex-col rounded-2xl border border-ink-200 bg-white p-6 transition-shadow duration-200 hover:shadow-[0_8px_30px_-12px_rgba(14,28,37,0.18)] ${className}`}
+      className={`flex h-full flex-col rounded-2xl border border-ink-200 bg-white p-6 transition-shadow duration-200 hover:shadow-[0_8px_30px_-12px_rgba(14,42,36,0.18)] ${className}`}
     >
       {photo ? (
         <img

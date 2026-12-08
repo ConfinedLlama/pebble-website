@@ -7,7 +7,7 @@ export default function PhoneMock({ className = '' }) {
   return (
     <div
       aria-hidden="true"
-      className={`relative mx-auto w-[248px] rounded-[2.2rem] border-[10px] border-ink-900 bg-ink-900 shadow-[0_30px_70px_-30px_rgba(14,28,37,0.6)] ${className}`}
+      className={`relative mx-auto w-[248px] rounded-[2.2rem] border-[10px] border-ink-900 bg-ink-900 shadow-[0_30px_70px_-30px_rgba(14,42,36,0.6)] ${className}`}
     >
       <div className="overflow-hidden rounded-[1.5rem] bg-ink-800">
         {/* camera view */}

@@ -1,0 +1,35 @@
+/*
+  Mint background: gradient plus grain, in CSS. Needs colours.css for --sparrow-mist.
+  Blob sizes are tuned for landscape areas (page sections, heroes).
+  For print or exact colour, use the PNGs in backgrounds/.
+*/
+
+/*
+  The gradient, rebuilt in CSS so no image has to ship.
+  Each layer is one colour blob from the cover: position, then a soft falloff.
+*/
+.sparrow-mint-bg {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--sparrow-mist);
+  background-image:
+    radial-gradient(ellipse 46% 74% at 10% 55%, rgb(237 245 241 / 1) 0%, rgb(237 245 241 / 0.5) 45%, rgb(237 245 241 / 0) 100%),
+    radial-gradient(ellipse 36% 58% at 85% 45%, rgb(228 240 234 / 1) 0%, rgb(228 240 234 / 0.5) 45%, rgb(228 240 234 / 0) 100%),
+    radial-gradient(ellipse 50% 80% at 2% 2%, rgb(174 218 196 / 1) 0%, rgb(174 218 196 / 0.5) 45%, rgb(174 218 196 / 0) 100%),
+    radial-gradient(ellipse 50% 80% at 98% 4%, rgb(207 229 234 / 1) 0%, rgb(207 229 234 / 0.5) 45%, rgb(207 229 234 / 0) 100%),
+    radial-gradient(ellipse 50% 80% at 74% 94%, rgb(158 211 193 / 1) 0%, rgb(158 211 193 / 0.5) 45%, rgb(158 211 193 / 0) 100%),
+    radial-gradient(ellipse 42% 68% at 3% 99%, rgb(182 214 224 / 1) 0%, rgb(182 214 224 / 0.5) 45%, rgb(182 214 224 / 0) 100%);
+}
+
+/* Film grain. Sits above the gradient and below the content. */
+.sparrow-mint-bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.6;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0.6 0.6 0.6 0 -0.4 0.6 0.6 0.6 0 -0.4 0.6 0.6 0.6 0 -0.4 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
+}

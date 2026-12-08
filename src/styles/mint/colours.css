@@ -1,0 +1,24 @@
+/* Sparrow Mint: colour tokens. The six background tones are measured from "Sparrow Cover 16 Mint". */
+
+:root {
+  /* background */
+  --sparrow-paper: #eef5f1; /* page base, lightest */
+  --sparrow-mist: #deede6; /* panels, gradient base */
+  --sparrow-mint: #aedac4; /* highlights, soft fills */
+  --sparrow-seafoam: #9ed3c1; /* deepest green, sparingly */
+  --sparrow-sky: #cfe5ea; /* secondary panels */
+  --sparrow-tide: #b6d6e0; /* secondary highlights */
+
+  /* foreground */
+  --sparrow-ink: #0e2a24; /* primary text */
+  --sparrow-slate: #4a655d; /* secondary text */
+  --sparrow-line: #c3dad0; /* borders, dividers */
+
+  /* accent */
+  --sparrow-pine: #0f6b57; /* buttons, links */
+  --sparrow-pine-deep: #0a4f40; /* hover, pressed */
+  --sparrow-on-pine: #ffffff; /* text on pine */
+
+  /* brand */
+  --sparrow-mark: #0b0f0e; /* logo */
+}

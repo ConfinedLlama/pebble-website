@@ -1,0 +1,17 @@
+/* Sparrow Mint for Tailwind CSS v4. Import after tailwindcss. Gives bg-sparrow-mint, text-sparrow-ink, border-sparrow-line, etc. */
+
+@theme {
+  --color-sparrow-paper: #eef5f1;
+  --color-sparrow-mist: #deede6;
+  --color-sparrow-mint: #aedac4;
+  --color-sparrow-seafoam: #9ed3c1;
+  --color-sparrow-sky: #cfe5ea;
+  --color-sparrow-tide: #b6d6e0;
+  --color-sparrow-ink: #0e2a24;
+  --color-sparrow-slate: #4a655d;
+  --color-sparrow-line: #c3dad0;
+  --color-sparrow-pine: #0f6b57;
+  --color-sparrow-pine-deep: #0a4f40;
+  --color-sparrow-on-pine: #ffffff;
+  --color-sparrow-mark: #0b0f0e;
+}

@@ -10,7 +10,7 @@ import Footer from './components/sections/Footer.jsx'
 
 export default function App() {
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-sparrow-paper">
       <NavBar />
       <main>
         <Hero />

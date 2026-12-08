@@ -7,14 +7,8 @@ import { links } from '../../config/site.js'
 
 export default function Hero() {
   return (
-    <section id="top" className="relative overflow-hidden bg-white pt-16 sm:pt-20">
-      {/* soft accent wash behind the hero */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-linear-to-b from-brand-50 to-white"
-      />
-
-      <Container className="relative">
+    <section id="top" className="sparrow-mint-bg overflow-hidden pt-16 sm:pt-20">
+      <Container>
         <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_1fr] lg:gap-12">
           <Reveal>
             <span className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-brand-700 ring-1 ring-brand-200">
@@ -59,7 +53,7 @@ export default function Hero() {
         </div>
 
         {/* Claim-free product facts. No datasets, no logos, no statistics. */}
-        <div className="mt-16 border-t border-ink-100 py-8 sm:mt-20">
+        <div className="mt-16 border-t border-ink-200/70 py-8 sm:mt-20">
           <ul className="flex flex-wrap items-center justify-center gap-x-10 gap-y-3">
             {[
               'Works with any phone camera',
