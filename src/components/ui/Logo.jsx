@@ -1,20 +1,14 @@
-import mark from '../../assets/pebble-mark.png'
+import { PebbleMark } from '@/components/brand/PebbleMark'
 
 /**
- * Brand logo: the pebble symbol.
- *
- * The asset is a transparent PNG sized for retina, dark-on-light. If the logo
- * ever needs to sit on a dark background, export a white version and add it
- * as a variant rather than filtering this one.
+ * Brand logo: the pebble mark, drawn as a vector so it stays sharp at any size.
+ * Its colour is Mint "mark" (#0b0f0e).
  */
 export default function Logo({ className = '' }) {
   return (
-    <img
-      src={mark}
-      alt="Pebble"
-      width={400}
-      height={334}
-      className={`h-8 w-auto sm:h-9 ${className}`}
+    <PebbleMark
+      title="Pebble"
+      className={`h-8 w-auto text-sparrow-mark sm:h-9 ${className}`}
     />
   )
 }

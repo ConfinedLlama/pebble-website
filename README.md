@@ -57,12 +57,11 @@ The palette in `src/index.css` is sampled from the logo:
 
 Logo assets (transparent PNGs, trimmed, retina-sized):
 
-- `src/assets/pebble-mark.png` - the pebble symbol, used in the header and footer
+- `src/components/brand/pebble-paths.ts` - the pebble traced to vector paths (logo, filled silhouette)
+- `src/components/brand/PebbleMark.tsx` - the mark as an SVG component, used in the header and footer
 - `public/favicon.png`, `public/apple-touch-icon.png`
 
-`<Logo />` renders the pebble symbol.
-The asset is dark-on-light.
-If the logo ever needs to sit on a dark background, export a white version and add it as a variant in `ui/Logo.jsx` rather than CSS-filtering this one.
+`<Logo />` renders the pebble mark as a vector.
 
 ## Structure
 
