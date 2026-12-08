@@ -57,14 +57,12 @@ The palette in `src/index.css` is sampled from the logo:
 
 Logo assets (transparent PNGs, trimmed, retina-sized):
 
-- `src/assets/rehabflow-wordmark.png` - mark + wordmark, used in the header and footer
-- `src/assets/rehabflow-mark.png` - symbol only
+- `src/assets/pebble-mark.png` - the pebble symbol, used in the header and footer
 - `public/favicon.png`, `public/apple-touch-icon.png`
 
-`<Logo />` renders the wordmark; `<Logo variant="mark" />` renders the symbol.
-Both assets are dark-on-light - if the logo ever needs to sit on a dark
-background, export a white version and add it as a third variant in
-`ui/Logo.jsx` rather than CSS-filtering this one.
+`<Logo />` renders the pebble symbol.
+The asset is dark-on-light.
+If the logo ever needs to sit on a dark background, export a white version and add it as a variant in `ui/Logo.jsx` rather than CSS-filtering this one.
 
 ## Structure
 

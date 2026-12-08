@@ -1,29 +1,20 @@
-import wordmark from '../../assets/rehabflow-wordmark.png'
-import mark from '../../assets/rehabflow-mark.png'
+import mark from '../../assets/pebble-mark.png'
 
 /**
- * Brand logo.
- * variant: 'wordmark' (default, mark + "rehabflow") | 'mark' (symbol only)
+ * Brand logo: the pebble symbol.
  *
- * Both assets are transparent PNGs sized for retina. They are dark-on-light,
- * so if the logo ever needs to sit on a dark background, export a white
- * version and add it as a third variant rather than filtering this one.
+ * The asset is a transparent PNG sized for retina, dark-on-light. If the logo
+ * ever needs to sit on a dark background, export a white version and add it
+ * as a variant rather than filtering this one.
  */
-const assets = {
-  wordmark: { src: wordmark, width: 725, height: 120, size: 'h-7 sm:h-8' },
-  mark: { src: mark, width: 402, height: 256, size: 'h-9' },
-}
-
-export default function Logo({ variant = 'wordmark', className = '' }) {
-  const { src, width, height, size } = assets[variant] ?? assets.wordmark
-
+export default function Logo({ className = '' }) {
   return (
     <img
-      src={src}
+      src={mark}
       alt="RehabFlow"
-      width={width}
-      height={height}
-      className={`w-auto ${size} ${className}`}
+      width={400}
+      height={334}
+      className={`h-8 w-auto sm:h-9 ${className}`}
     />
   )
 }
