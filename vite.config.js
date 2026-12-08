@@ -11,6 +11,7 @@ import { resolve } from 'node:path'
 // <name>/index.html + src/<name>.jsx and adding one line to `input` below.
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  resolve: { alias: { '@': resolve(import.meta.dirname, 'src') } },
   server: { port: 5173, open: true },
   build: {
     outDir: 'dist',
