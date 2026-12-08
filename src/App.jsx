@@ -1,5 +1,6 @@
 import NavBar from './components/sections/NavBar.jsx'
 import Hero from './components/sections/Hero.jsx'
+import PebbleReveal from './components/sections/PebbleReveal'
 import Gap from './components/sections/Gap.jsx'
 import HowItWorks from './components/sections/HowItWorks.jsx'
 import ForPatients from './components/sections/ForPatients.jsx'
@@ -14,6 +15,7 @@ export default function App() {
       <NavBar />
       <main>
         <Hero />
+        <PebbleReveal />
         <Gap />
         <HowItWorks />
         <ForPatients />
