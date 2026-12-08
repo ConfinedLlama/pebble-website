@@ -17,13 +17,13 @@ const stages = [
     icon: 'chart',
     label: 'Next',
     title: 'The clinic dashboard, then the patient app',
-    body: 'Programmes, adherence and form trends first - then the app that feeds them.',
+    body: 'First the dashboard for programmes, adherence and form trends. Then the patient app that sends it data.',
   },
   {
     icon: 'users',
     label: 'After that',
     title: 'More movements, chosen with clinics',
-    body: 'Widening to the protocols physiotherapists actually prescribe, in the order they need them.',
+    body: 'Adding the exercises physiotherapists prescribe, in the order clinics need them.',
   },
 ]
 
@@ -55,12 +55,11 @@ export default function Roadmap() {
       <Reveal delay={220}>
         <div className="mx-auto mt-12 max-w-2xl rounded-2xl border border-ink-200 bg-white p-7 text-center">
           <h3 className="text-base font-semibold text-ink-900">
-            We would rather build this with clinics than at them
+            Help us shape it
           </h3>
           <p className="mt-3 leading-relaxed text-ink-600">
-            We are early, and we would rather say so. If you run a practice and
-            have opinions about what this should be, that is the conversation we
-            want.
+            We are an early-stage company. If you run a practice and have views
+            on what this should do, we want to hear them.
           </p>
           <Button
             href={`mailto:${contact.email}`}

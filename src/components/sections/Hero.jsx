@@ -28,8 +28,8 @@ export default function Hero() {
 
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-600">
               AI form analysis coaches your patients through their home
-              exercises. Your dashboard shows what actually happened in between
-              - adherence, form quality, the reps that went wrong.
+              exercises. Your dashboard shows how often they trained, how good
+              their form was and which reps went wrong.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">

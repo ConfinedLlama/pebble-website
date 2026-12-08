@@ -20,7 +20,7 @@ const points = [
   {
     icon: 'clipboard',
     title: 'Adjust from evidence',
-    body: 'Change sets, reps or targets on what the data actually shows.',
+    body: 'Change sets, reps or targets based on the data.',
   },
 ]
 
@@ -37,7 +37,7 @@ export default function ForClinics() {
             align="left"
             eyebrow="For physiotherapists"
             title="See the other six days of the week"
-            lead="Home rehab stops being a black box you have to ask about."
+            lead="You no longer have to ask patients how their home rehab went."
           />
 
           <ul className="mt-10 space-y-7">

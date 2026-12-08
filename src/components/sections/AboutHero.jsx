@@ -21,8 +21,8 @@ export default function AboutHero() {
 
           <p className="mt-6 text-lg leading-relaxed text-ink-600">
             RehabFlow is an early-stage company building software for private
-            physiotherapy clinics. We work on one problem: the days between
-            appointments, where recovery actually happens and nobody is
+            physiotherapy clinics. We focus on one problem: the days between
+            appointments. That is where recovery happens, and nobody is
             watching.
           </p>
         </Reveal>

@@ -28,7 +28,7 @@ export default function Gap() {
         <SectionHeading
           eyebrow="The problem"
           title="The hour in your clinic isn't the hard part."
-          lead="Recovery happens at home, where nothing is watched and nothing is recorded."
+          lead="Recovery happens at home, and nobody sees or records it."
         />
       </Reveal>
 

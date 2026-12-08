@@ -27,8 +27,8 @@ export default function HowItWorks() {
       <Reveal>
         <SectionHeading
           eyebrow="How it works"
-          title="Three steps, one continuous loop"
-          lead="Prescribe in the clinic, perform at home, review before the next visit."
+          title="From the clinic to home and back"
+          lead="You set the programme in the clinic. Your patient does it at home. You see the results before the next visit."
         />
       </Reveal>
 

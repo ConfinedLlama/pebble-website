@@ -8,11 +8,11 @@ import { founders } from '../../config/site.js'
 const blocks = [
   {
     title: 'Our vision',
-    body: 'Home rehabilitation that is measured rather than assumed, where every prescribed exercise leaves a record a physiotherapist can act on.',
+    body: 'Home rehab where every prescribed exercise leaves a record that a physiotherapist can act on.',
   },
   {
     title: 'Our mission',
-    body: 'To put objective movement feedback in the patient’s living room and the evidence it produces in the clinician’s hands - without adding hardware to either.',
+    body: 'Give patients objective feedback on their movement at home, and give clinicians the data it produces. Neither needs extra hardware.',
   },
 ]
 
@@ -24,8 +24,8 @@ export default function WhyWeExist() {
           Recovery happens where the physiotherapist isn’t
         </h2>
         <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink-600">
-          A physiotherapist gets an hour. The recovery takes the remaining hours -
-          alone, unmeasured, and unreported until the next appointment.
+          A physiotherapist sees a patient for an hour. The rest of the recovery
+          happens alone, and nobody measures it until the next appointment.
         </p>
       </Reveal>
 

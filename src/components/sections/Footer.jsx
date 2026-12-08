@@ -12,9 +12,9 @@ export default function Footer() {
           <div>
             <Logo />
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-ink-500">
-              A digital platform for private physiotherapy clinics - AI form
-              analysis for patients at home, and a progress dashboard for the
-              physiotherapists treating them.
+              Software for private physiotherapy clinics. Patients get AI form
+              analysis at home. Their physiotherapists get a progress
+              dashboard.
             </p>
           </div>
 

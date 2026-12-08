@@ -12,7 +12,7 @@ const cards = [
   {
     icon: 'gauge',
     title: 'Joint angles as the signal',
-    body: 'Those landmarks become the angles that define the movement - knee, hip, trunk.',
+    body: 'Those landmarks are turned into the joint angles that define the movement, such as the knee, hip and trunk.',
   },
   {
     icon: 'shield',
@@ -28,7 +28,7 @@ export default function Technology() {
         <SectionHeading
           eyebrow="Under the hood"
           title="How the form analysis works"
-          lead="No wearables, no manual scoring - just the camera you already own."
+          lead="It runs on the phone camera your patient already has. No wearables and no manual scoring."
         />
       </Reveal>
 

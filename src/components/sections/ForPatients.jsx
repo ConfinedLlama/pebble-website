@@ -7,7 +7,7 @@ import PhoneMock from '../mocks/PhoneMock.jsx'
 const points = [
   {
     icon: 'camera',
-    title: 'Corrections while it matters',
+    title: 'Corrections during the rep',
     body: 'Flags the rep the moment a joint angle drifts out of range.',
   },
   {
@@ -18,7 +18,7 @@ const points = [
   {
     icon: 'phone',
     title: 'Nothing to wear',
-    body: 'A phone camera and enough floor space. No straps, sensors or wearables.',
+    body: 'A phone camera and enough floor space. No straps or sensors.',
   },
 ]
 
