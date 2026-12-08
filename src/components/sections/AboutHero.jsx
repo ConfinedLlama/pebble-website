@@ -20,7 +20,7 @@ export default function AboutHero() {
           </h1>
 
           <p className="mt-6 text-lg leading-relaxed text-ink-600">
-            RehabFlow is an early-stage company building software for private
+            Pebble is an early-stage company building software for private
             physiotherapy clinics. We focus on one problem: the days between
             appointments. That is where recovery happens, and nobody is
             watching.

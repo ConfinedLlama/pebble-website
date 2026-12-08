@@ -1,4 +1,4 @@
-# RehabFlow - landing page
+# Pebble - landing page
 
 Static marketing site. **No backend.** It builds to plain HTML/CSS/JS and links
 out to the physiotherapist dashboard once that exists.

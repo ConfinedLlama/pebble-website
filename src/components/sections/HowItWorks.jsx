@@ -12,7 +12,7 @@ const steps = [
   {
     icon: 'camera',
     title: 'Perform',
-    body: 'The patient props up a phone at home. RehabFlow reads their joint angles and cues every rep.',
+    body: 'The patient props up a phone at home. Pebble reads their joint angles and cues every rep.',
   },
   {
     icon: 'chart',

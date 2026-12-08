@@ -1,9 +1,9 @@
 {
-  "name": "rehabflow-landing",
+  "name": "pebble-website",
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Static marketing landing page for RehabFlow. No backend - links out to the dashboard app.",
+  "description": "Static marketing landing page for Pebble. No backend - links out to the dashboard app.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

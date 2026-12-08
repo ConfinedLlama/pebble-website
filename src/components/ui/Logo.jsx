@@ -11,7 +11,7 @@ export default function Logo({ className = '' }) {
   return (
     <img
       src={mark}
-      alt="RehabFlow"
+      alt="Pebble"
       width={400}
       height={334}
       className={`h-8 w-auto sm:h-9 ${className}`}

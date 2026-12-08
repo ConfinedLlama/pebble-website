@@ -43,7 +43,7 @@ export default function Hero() {
             </div>
 
             <p className="mt-5 text-sm text-ink-500">
-              Already using RehabFlow?{' '}
+              Already using Pebble?{' '}
               <a
                 href={links.login}
                 className="font-semibold text-brand-700 underline-offset-4 hover:underline"

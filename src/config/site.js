@@ -7,11 +7,11 @@
 --------------------------------------------------------------------------- */
 
 export const links = {
-  // TODO: point at the physiotherapist dashboard login  e.g. 'https://app.rehabflows.com/login'
+  // TODO: point at the physiotherapist dashboard login  e.g. 'https://app.pebble.sg/login'
   login: '#',
-  // TODO: point at clinic sign-up                       e.g. 'https://app.rehabflows.com/signup'
+  // TODO: point at clinic sign-up                       e.g. 'https://app.pebble.sg/signup'
   signup: '#',
-  // TODO: point at the dashboard root                   e.g. 'https://app.rehabflows.com'
+  // TODO: point at the dashboard root                   e.g. 'https://app.pebble.sg'
   app: '#',
   // TODO: demo booking (Cal.com / Calendly / a mailto: is fine to start)
   demo: '#',
