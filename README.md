@@ -2,15 +2,13 @@
 
 Marketing site for Pebble, deployed on Vercel at pebble.sg.
 The pages are static HTML/CSS/JS.
-The only server code is one function, `api/chat.ts`, behind the Pebble helper.
+There is no server code.
 
 ## Run it
 
 ```bash
 npm install
-npm run dev        # pages only, http://localhost:5173 (the helper cannot answer here)
-vercel env pull    # once, to get the AI Gateway token into .env.local
-vercel dev         # pages plus the helper's API, http://localhost:3000
+npm run dev        # http://localhost:5173
 npm run build      # type-check, then build to dist/
 npm run typecheck
 ```
@@ -25,7 +23,6 @@ Requires Node 22 or newer.
 | Vite | 8.2 |
 | TypeScript | 7, alongside the original JSX (`allowJs`) |
 | Tailwind CSS | 4.3 (via `@tailwindcss/vite` - no `tailwind.config.js`, no PostCSS config) |
-| AI SDK | 7, with `@ai-sdk/react` for the helper |
 
 Tailwind v4 is CSS-first: the design tokens live in the `@theme` block at the
 top of `src/index.css`. Change a colour there and it changes site-wide.
@@ -66,24 +63,6 @@ All people and numbers in the previews are invented sample data in `src/componen
 Suggested photography is in `docs/image-prompts.md`.
 
 Run `npm test` for the engine tests (Node 22.18 or newer).
-
-## The Pebble helper
-
-The little pebble in the bottom corner (`src/components/helper/`) is a chat helper.
-It answers from a fixed set of facts written in `api/chat.ts`, so update those facts when the site's copy changes.
-It can call one tool, `goToSection`, which the browser runs to scroll to the part of the site it is talking about.
-Conversations are kept in `sessionStorage` for the visit only.
-
-The function calls models through Vercel AI Gateway, authenticated by the deployment's OIDC token, so there is no API key to manage.
-Two environment variables, both optional, choose the models:
-
-| Variable | Default | |
-|---|---|---|
-| `PEBBLE_HELPER_MODEL` | `google/gemini-2.5-flash` | Main model, any AI Gateway model id |
-| `PEBBLE_HELPER_FALLBACKS` | `openai/gpt-5-mini` | Comma-separated models tried if the main one fails |
-
-The defaults run on the AI Gateway free tier, which is rate limited (about 5 requests a minute per model).
-For real traffic, add AI Gateway credit to the Vercel team and set `PEBBLE_HELPER_MODEL=anthropic/claude-haiku-5.5`.
 
 ## Before this goes public
 

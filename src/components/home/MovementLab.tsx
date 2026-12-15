@@ -195,7 +195,6 @@ export function MovementLab() {
             </Tile>
           </div>
         </div>
-        <p className="mt-4 text-sm text-white/60">A demonstration, not clinical guidance.</p>
 
         <div className="mt-16 grid gap-10 sm:mt-24 md:grid-cols-3">
           {facts.map((f, i) => (

@@ -1,36 +1,34 @@
 import { useRef } from 'react'
-import { PEBBLE_SILHOUETTE, PEBBLE_VIEWBOX } from '@/components/brand/pebble-paths'
-import { PebbleBuddy } from '@/components/helper/PebbleBuddy'
+import { PEBBLE_LOGO_LEFT, PEBBLE_LOGO_RIGHT, PEBBLE_VIEWBOX } from '@/components/brand/pebble-paths'
 import { Button } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { links } from '@/config/site.js'
-import { useSeen } from '@/lib/motion'
+import { range, smooth, useReducedMotion, useScrollProgress } from '@/lib/motion'
 
-const stones = [
-  { w: 250, fill: 'var(--sparrow-tide)', tilt: 2, flip: true },
-  { w: 190, fill: 'var(--sparrow-seafoam)', tilt: -5, flip: false },
-]
-
-/** A small cairn builds itself, with Pebble landing on top, then the ask. */
+/** The two halves of the mark start apart and meet as you arrive: the gap closes. */
 export function Closing({ title, body, action }: { title: string; body: string; action: string }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const seen = useSeen(ref, 0.5)
+  const section = useRef<HTMLElement>(null)
+  const left = useRef<SVGPathElement>(null)
+  const right = useRef<SVGPathElement>(null)
+  const reduced = useReducedMotion()
+  useScrollProgress(
+    section,
+    'enter',
+    (p) => {
+      const gap = 1 - smooth(range(p, 0.3, 0.8))
+      left.current!.style.transform = `translate(${(-520 * gap).toFixed(1)}px, ${(90 * gap).toFixed(1)}px) rotate(${(-28 * gap).toFixed(2)}deg)`
+      right.current!.style.transform = `translate(${(520 * gap).toFixed(1)}px, ${(-90 * gap).toFixed(1)}px) rotate(${(28 * gap).toFixed(2)}deg)`
+    },
+    !reduced,
+  )
   return (
-    <section className="overflow-x-clip bg-white py-24 text-center sm:py-36">
+    <section ref={section} className="overflow-x-clip bg-white py-28 text-center sm:py-44">
       <Container>
-        <div ref={ref} aria-hidden="true" data-seen={seen} className="cairn mx-auto flex h-[370px] w-[270px] flex-col-reverse items-center">
-          {stones.map((s, i) => (
-            <div key={i} className="stone -mt-3 shrink-0" style={{ width: s.w, animationDelay: `${i * 160}ms` }}>
-              <svg viewBox={`0 0 ${PEBBLE_VIEWBOX.width} ${PEBBLE_VIEWBOX.height}`} preserveAspectRatio="none" style={{ height: s.w * 0.5, width: s.w, transform: `rotate(${s.tilt}deg) scaleX(${s.flip ? -1 : 1})` }}>
-                <path d={PEBBLE_SILHOUETTE} fill={s.fill} />
-              </svg>
-            </div>
-          ))}
-          <div className="stone -mt-3" style={{ animationDelay: '360ms' }}>
-            <PebbleBuddy track className="w-[158px]" />
-          </div>
-        </div>
-        <h2 className="t-title mx-auto mt-10 max-w-[16ch] text-sparrow-ink">{title}</h2>
+        <svg aria-hidden="true" viewBox={`0 0 ${PEBBLE_VIEWBOX.width} ${PEBBLE_VIEWBOX.height}`} className="mx-auto w-28 overflow-visible text-sparrow-mark sm:w-36" fill="currentColor">
+          <path ref={left} d={PEBBLE_LOGO_LEFT} style={{ transformBox: 'fill-box', transformOrigin: 'center' }} />
+          <path ref={right} d={PEBBLE_LOGO_RIGHT} style={{ transformBox: 'fill-box', transformOrigin: 'center' }} />
+        </svg>
+        <h2 className="t-title mx-auto mt-12 max-w-[16ch] text-sparrow-ink">{title}</h2>
         <p className="t-lead mx-auto mt-5 max-w-[42ch] text-sparrow-slate">{body}</p>
         <div className="mt-8">
           <Button href={links.demo}>{action}</Button>
