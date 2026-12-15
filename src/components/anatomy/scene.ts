@@ -18,6 +18,8 @@ import {
 } from 'three'
 import { MeshoptDecoder } from 'meshoptimizer/decoder'
 import { clamp, lerp } from '@/lib/motion'
+import { bodyFile } from './body-file'
+import { JOINTS, place, RIG_GLSL, squatAngles, type JointName } from './rig'
 
 /*
   The anatomy diagram: bones, muscles and a glass outline of the skin, drawn with three.js.
@@ -31,13 +33,16 @@ const VERTEX = `
 precision highp float; precision highp sampler2D;
 uniform mat4 modelViewMatrix, projectionMatrix; uniform mat3 normalMatrix;
 uniform sampler2D uState; uniform float uScale; uniform vec3 uCentre;
-in vec3 position, normal, fibre; in float part;
+in vec3 position, normal; in vec4 fibre; in float part; // fibre.w: how much this point belongs to an arm
 out vec3 vPos, vNormal, vFibre, vView; flat out vec2 vLit; flat out float vPart;
 invariant gl_Position;
+${RIG_GLSL}
 void main(){
   vec3 p = position*uScale*.5 + uCentre;
-  vPos = p; vFibre = fibre; vPart = part;
-  vNormal = normalMatrix*normal;
+  vPos = p; vFibre = fibre.xyz; vPart = part;
+  vec3 n = normal, f = fibre.xyz;
+  bend(p, n, f, fibre.w);
+  vNormal = normalMatrix*n;
   vLit = texelFetch(uState, ivec2(int(part + .5), 0), 0).rg;
   vec4 v = modelViewMatrix*vec4(p, 1.);
   vView = -v.xyz;
@@ -113,23 +118,24 @@ type Header = { scale: number; centre: [number, number, number]; layers: Record<
 export type View = { yaw: number; target: [number, number, number]; distance: number }
 export const WHOLE: View = { yaw: 0.45, target: [0, 0.86, 0], distance: 3.95 }
 
-/** Joint centres in metres, on both sides. */
-const JOINTS = { hip: [0.094, 0.885, 0.0], knee: [0.098, 0.475, 0.012], ankle: [0.1, 0.075, -0.02] } as const
-export type JointName = keyof typeof JOINTS
-export const JOINT_NAMES = Object.keys(JOINTS) as JointName[]
+/** A joint to keep track of on screen. side is 1 for the body's left, -1 for its right. */
+export type Marker = { joint: JointName; side: 1 | -1 }
 
 export type Projected = { x: number; y: number; front: boolean }
 type Options = {
   canvas: HTMLCanvasElement
-  model: Promise<Response>
   parts: number
   still: boolean
-  onHover: (part: number | null) => void
+  markers: Marker[]
+  view?: View
+  /** Turn gently from side to side when nobody is touching it. */
+  sway?: boolean
+  onHover?: (part: number | null) => void
   onFrame: (points: Projected[]) => void
 }
 
-async function load(request: Promise<Response>) {
-  const [buffer] = await Promise.all([request.then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`${r.status} for the body model`)))), MeshoptDecoder.ready])
+async function load() {
+  const [buffer] = await Promise.all([bodyFile(), MeshoptDecoder.ready])
   const size = new DataView(buffer).getUint32(0, true)
   const header = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, size))) as Header
   const geometry = (l: Layer) => {
@@ -144,6 +150,7 @@ async function load(request: Promise<Response>) {
     const fibre = new Int8Array(l.vertices * 4)
     for (let i = 0; i < l.vertices; i++) {
       const at = i * 16
+      fibre[i * 4 + 3] = view.getInt8(at + 15)
       for (let k = 0; k < 3; k++) {
         position[i * 3 + k] = view.getInt16(at + k * 2, true)
         normal[i * 4 + k] = view.getInt8(at + 8 + k)
@@ -162,8 +169,14 @@ async function load(request: Promise<Response>) {
   return { header, skin: geometry(header.layers.skin), skeleton: geometry(header.layers.skeleton), muscles: geometry(header.layers.muscles) }
 }
 
-export async function createAnatomy({ canvas, model: request, parts, still, onHover, onFrame }: Options) {
-  const model = await load(request)
+let body: ReturnType<typeof load> | undefined
+
+export async function createAnatomy({ canvas, parts, still, markers, view: home = WHOLE, sway: swaying = true, onHover, onFrame }: Options) {
+  // Two sections show the body. The file is read once and its geometry shared.
+  const model = await (body ??= load().catch((e) => {
+    body = undefined
+    throw e
+  }))
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
   renderer.setClearColor(0, 0)
   const camera = new PerspectiveCamera(26, 1, 0.1, 20)
@@ -182,6 +195,8 @@ export async function createAnatomy({ canvas, model: request, parts, still, onHo
     uCentre: { value: new Vector3(...model.header.centre) },
     uTime: { value: 0 },
     uReveal: { value: still ? 3 : 0 },
+    uLegs: { value: new Vector3() },
+    uArms: { value: new Vector3() },
   }
   const material = (fragmentShader: string, extra: object = {}, pass = 0) =>
     new RawShaderMaterial({ glslVersion: GLSL3, vertexShader: VERTEX, fragmentShader, uniforms: { ...common, uPass: { value: pass } }, side: FrontSide, ...extra })
@@ -194,7 +209,7 @@ export async function createAnatomy({ canvas, model: request, parts, still, onHo
   }
   // Every layer is marked transparent so renderOrder alone decides the order.
   add(model.skeleton, material(BONE, { transparent: true }), 0)
-  const solid = add(model.muscles, material(MUSCLE, { transparent: true }, 0), 1)
+  add(model.muscles, material(MUSCLE, { transparent: true }, 0), 1)
   add(model.muscles, material(MUSCLE, { transparent: true, colorWrite: false }, 1), 2)
   add(model.muscles, material(MUSCLE, { transparent: true, depthWrite: false, depthFunc: EqualDepth }, 2), 3)
   add(model.skin, material(SKIN, { transparent: true, depthWrite: false, depthFunc: LessEqualDepth }), 4)
@@ -208,8 +223,9 @@ export async function createAnatomy({ canvas, model: request, parts, still, onHo
 
   let width = 1
   let height = 1
-  const view: View = structuredClone(WHOLE)
-  let aim: View = structuredClone(WHOLE)
+  const view: View = structuredClone(home)
+  let aim: View = structuredClone(home)
+  let bent = squatAngles(0)
   let zoomed = false
   let pointer: { x: number; y: number } | null = null
   let hovered: number | null = null
@@ -220,6 +236,9 @@ export async function createAnatomy({ canvas, model: request, parts, still, onHo
   let running = false
   let last = 0
   const point = new Vector3()
+
+  // Build the shaders off the main thread where the browser can, so nothing on the page waits for them.
+  await renderer.compileAsync(scene, camera)
 
   const resize = () => {
     width = canvas.clientWidth
@@ -239,7 +258,7 @@ export async function createAnatomy({ canvas, model: request, parts, still, onHo
     if (hovered !== null) goal[hovered * 2 + 1] = 0
     if (part !== null) goal[part * 2 + 1] = 1
     hovered = part
-    onHover(part)
+    onHover?.(part)
   }
 
   const pick = () => {
@@ -262,7 +281,7 @@ export async function createAnatomy({ canvas, model: request, parts, still, onHo
     const time = (common.uTime.value += still ? 0 : dt)
     const ease = 1 - Math.exp(-dt * 5)
     // Turn gently from side to side until someone takes over.
-    const sway = still || zoomed || dragging || time - touched < 6 ? 0 : Math.sin(time * 0.35) * 0.45
+    const sway = !swaying || still || zoomed || dragging || time - touched < 6 ? 0 : Math.sin(time * 0.35) * 0.45
     view.yaw = lerp(view.yaw, aim.yaw + sway, dragging ? 0.4 : ease * 0.55)
     view.distance = lerp(view.distance, aim.distance, ease)
     for (let k = 0; k < 3; k++) view.target[k] = lerp(view.target[k], aim.target[k], ease)
@@ -287,12 +306,10 @@ export async function createAnatomy({ canvas, model: request, parts, still, onHo
     renderer.render(scene, camera)
 
     const points: Projected[] = []
-    for (const side of [1, -1])
-      for (const j of JOINT_NAMES) {
-        const [jx, jy, jz] = JOINTS[j]
-        point.set(jx * side, jy, jz).project(camera)
-        points.push({ x: ((point.x + 1) / 2) * width, y: ((1 - point.y) / 2) * height, front: Math.sin(view.yaw) * side >= -0.25 })
-      }
+    for (const { joint, side } of markers) {
+      point.set(...place(joint, bent, side)).project(camera)
+      points.push({ x: ((point.x + 1) / 2) * width, y: ((1 - point.y) / 2) * height, front: Math.sin(view.yaw) * side >= -0.25 })
+    }
     onFrame(points)
     if (running) raf = requestAnimationFrame(frame)
   }
@@ -312,6 +329,12 @@ export async function createAnatomy({ canvas, model: request, parts, still, onHo
     reveal(amount: number) {
       revealTo = amount * 1.95
     },
+    /** Bends the body into a squat, from 0 standing to 1. */
+    squat(depth: number) {
+      bent = squatAngles(depth)
+      common.uLegs.value.set(bent.hip, bent.knee, bent.ankle)
+      common.uArms.value.set(bent.arm, bent.tuck, bent.neck)
+    },
     light(worked: Set<number>, focus: Set<number> | null) {
       for (let i = 0; i < parts; i++) goal[i * 2] = worked.has(i) ? (focus && !focus.has(i) ? 0.3 : 1) : 0
     },
@@ -322,7 +345,7 @@ export async function createAnatomy({ canvas, model: request, parts, still, onHo
         aim = { yaw: next.yaw ?? 0.7, target: [jx, jy, jz], distance: next.joint === 'hip' ? 1.55 : 1.15 }
         zoomed = true
       } else {
-        aim = { ...structuredClone(WHOLE), ...next }
+        aim = { ...structuredClone(home), ...next }
         zoomed = false
       }
       // Go round the short way.
@@ -345,9 +368,6 @@ export async function createAnatomy({ canvas, model: request, parts, still, onHo
       cancelAnimationFrame(raf)
       watch.disconnect()
       scene.traverse((o) => o instanceof Mesh && (o.material as RawShaderMaterial).dispose())
-      ;(solid.geometry as BufferGeometry).dispose()
-      model.skin.dispose()
-      model.skeleton.dispose()
       ;(pickMesh.material as RawShaderMaterial).dispose()
       state.dispose()
       pickTarget.dispose()

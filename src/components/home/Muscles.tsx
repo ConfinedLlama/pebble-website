@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
+import { bodyCode } from '@/components/anatomy/body-file'
 import { EXERCISES, GROUPS, groupOf, PARTS, type Group } from '@/components/anatomy/exercises'
-import type { Anatomy, JointName } from '@/components/anatomy/scene'
+import type { JointName } from '@/components/anatomy/rig'
+import type { Anatomy } from '@/components/anatomy/scene'
 import { Container } from '@/components/ui/Container'
 import { Segmented } from '@/components/ui/Segmented'
 import { COMPACT, range, useMedia, useReducedMotion, useScrollProgress, useSeen } from '@/lib/motion'
@@ -60,15 +62,12 @@ export function Muscles() {
         if (!e.isIntersecting) return
         near.disconnect()
         try {
-          // The code and the model travel together rather than one after the other.
-          const model = fetch('/models/body.bin')
-          model.catch(() => {})
-          const { createAnatomy } = await import('@/components/anatomy/scene')
+          const { createAnatomy } = await bodyCode()
           const made = await createAnatomy({
-            model,
             canvas: canvas.current!,
             parts: PARTS.length,
             still: reduced,
+            markers: ([1, -1] as const).flatMap((side) => JOINTS.map((j) => ({ joint: j.name, side }))),
             onHover: setHovered,
             onFrame: (points) => {
               points.forEach((p, i) => {
@@ -93,7 +92,8 @@ export function Muscles() {
           if (!gone) setStatus('failed')
         }
       },
-      { rootMargin: '250% 0px' },
+      // Only once the opening pebble above is done. Setting up 3D in the middle of it would cost it frames.
+      { rootMargin: '110% 0px' },
     )
     near.observe(el)
     return () => {

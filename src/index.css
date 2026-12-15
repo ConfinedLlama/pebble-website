@@ -73,7 +73,6 @@
     color: var(--color-ink-700);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
-    transition: background-color 0.3s;
   }
 
   ::selection {

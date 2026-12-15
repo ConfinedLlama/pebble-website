@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils'
 const HEIGHT = 530
 
 /** The phone, sized to whatever height its box has. Measured in code because CSS cannot turn a length into a scale on older iPhones. */
-export function FitPhone({ dark, max = 1, className }: { dark?: boolean; max?: number; className?: string }) {
+export function FitPhone({ dark, playing, max = 1, className }: { dark?: boolean; playing?: boolean; max?: number; className?: string }) {
   const box = useRef<HTMLDivElement>(null)
   const phone = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
@@ -22,7 +22,7 @@ export function FitPhone({ dark, max = 1, className }: { dark?: boolean; max?: n
   return (
     <div ref={box} className={cn('flex items-center justify-center', className)}>
       <div ref={phone} className="shrink-0">
-        <LivePhone dark={dark} />
+        <LivePhone dark={dark} playing={playing} />
       </div>
     </div>
   )

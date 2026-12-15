@@ -8,7 +8,7 @@ const GOAL = 12
 const still = squatPose(0.8).angles
 
 /** What the patient sees mid-set: the ring, one cue, and the count. All of it is worked out live. */
-export function LivePhone({ dark = false, className }: { dark?: boolean; className?: string }) {
+export function LivePhone({ dark = false, playing = true, className }: { dark?: boolean; playing?: boolean; className?: string }) {
   const root = useRef<HTMLDivElement>(null)
   const ring = useRef<RingHandle>(null)
   const state = useRef(newRepState())
@@ -27,7 +27,7 @@ export function LivePhone({ dark = false, className }: { dark?: boolean; classNa
       state.current = stepRep(state.current, angles)
       if (state.current.reps.length > before) setReps((r) => (r >= GOAL ? 1 : r + 1))
     },
-    !reduced,
+    playing && !reduced,
   )
 
   return (

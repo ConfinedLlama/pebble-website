@@ -114,10 +114,82 @@ for (const row of readFileSync(join(source, 'src/data/skeleton.ts'), 'utf8').mat
 }
 const SKIP = /eye|rectus of|oblique of|orbic|palat|pharyn|laryn|aryten|glossus|tongue|stylo|hyoid|digastric|masset|temporal|pteryg|levator palp|stapedius|tensor tymp|cricothy|uvula|platysma|constrictor|vocal|coccyg|pubo|sphincter|levator ani|epiglott|sternothy|diaphragm/i
 
+/* The skin is used as a neutral outline: no hair, and the model's own smooth alternative for the groin. */
+const EXPLICIT = /hair|genital/i
+const skinNames = new Map()
+for (const row of readFileSync(join(source, 'src/data/skin.ts'), 'utf8').matchAll(/^\s+(\{"id":.*\}),?$/gm)) {
+  const p = JSON.parse(row[1])
+  skinNames.set(p.id, p.name)
+}
+
 const layers = {
-  skin: { keep: 0.24, error: 0.006, want: (id) => !/hair/i.test(id) },
+  skin: { keep: 0.24, error: 0.006, want: (id) => !EXPLICIT.test(skinNames.get(id) ?? '') },
   skeleton: { keep: 0.42, error: 0.0012, want: () => true },
   muscles: { keep: 0.42, error: 0.0016, want: (id) => catalog.has(id) && !(SKIP.test(catalog.get(id).name) || /^(Head|Eye|Face)/.test(catalog.get(id).region ?? '')) },
+}
+
+/*
+  How much each point belongs to an arm, from 0 to 1, so the body can be bent without the arms tearing from the
+  ribs. Muscles and bones of the arm belong to it whole. Skin, and muscles that cross the shoulder, are judged by
+  how near they are to a line down the middle of the arm, easing in over the shoulder.
+*/
+const ARM_LINE = [[0.165, 1.395, -0.024], [0.213, 1.117, -0.035], [0.252, 0.888, 0.014], [0.285, 0.70, 0.05]]
+const ARM_MUSCLE = /biceps brachii|triceps brachii|brachialis|brachioradialis|coracobrachialis|carpi|pollicis|indicis|palmaris|pronator|supinator|anconeus|digitorum (profundus|superficialis)|^Extensor digitorum$|extensor digiti minimi|of hand/i
+const CROSSES = /deltoid|pectoralis major|infraspinatus|supraspinatus|subscapularis|teres/i
+const ARM_BONE = /humerus|radius|ulna|carpal|scaphoid|lunate|triquet|pisiform|trapezi|capitate|hamate|(finger|thumb|hand)/i
+const ease = (a, b, v) => {
+  const t = Math.min(1, Math.max(0, (v - a) / (b - a)))
+  return t * t * (3 - 2 * t)
+}
+function nearArm(x, y, z) {
+  let best = 9
+  let along = 0
+  let run = 0
+  for (let i = 0; i < 3; i++) {
+    const [a, b] = [ARM_LINE[i], ARM_LINE[i + 1]]
+    const d = b.map((v, k) => v - a[k])
+    const len = Math.hypot(...d)
+    const t = Math.min(1, Math.max(0, ((Math.abs(x) - a[0]) * d[0] + (y - a[1]) * d[1] + (z - a[2]) * d[2]) / len ** 2))
+    const gap = Math.hypot(Math.abs(x) - a[0] - d[0] * t, y - a[1] - d[1] * t, z - a[2] - d[2] * t)
+    const room = [0.062, 0.05, 0.085][i]
+    if (gap / room < best) {
+      best = gap / room
+      along = run + t * len
+    }
+    run += len
+  }
+  return { inside: 1 - ease(0.8, 2.2, best), along }
+}
+const boneNames = new Map()
+for (const row of readFileSync(join(source, 'src/data/skeleton.ts'), 'utf8').matchAll(/^\s+(\{"id":.*\}),?$/gm)) {
+  const p = JSON.parse(row[1])
+  if (p.kind) boneNames.set(p.id, p.name)
+}
+const ARM_SKIN = /skin of (right|left) (arm|forearm|hand)/i
+/** Points where the skin of an arm meets the skin of the trunk. Both sides share the turn around this line. */
+function armBorder(layer) {
+  const cells = new Map()
+  const key = (x, y, z) => `${Math.round(x * 400)},${Math.round(y * 400)},${Math.round(z * 400)}`
+  for (const [id, p] of layer) if (/chest|back/i.test(skinNames.get(id) ?? '')) for (let i = 0; i < p.position.length; i += 3) cells.set(key(...p.position.slice(i, i + 3)), 1)
+  const found = []
+  for (const [id, p] of layer) if (/(right|left) arm$/i.test(skinNames.get(id) ?? '')) for (let i = 0; i < p.position.length; i += 3) { const q = p.position.slice(i, i + 3); if (cells.has(key(...q))) found.push(q) }
+  return found
+}
+let border = []
+function armWeight(layer, id, x, y, z) {
+  if (layer === 'skin') {
+    const onArm = ARM_SKIN.test(skinNames.get(id) ?? '')
+    let d = 9
+    for (const q of border) d = Math.min(d, Math.hypot(x - q[0], y - q[1], z - q[2]))
+    const share = 0.5 * (1 - ease(0, 0.07, d))
+    return onArm ? 1 - share : /chest|back/i.test(skinNames.get(id) ?? '') ? share : 0
+  }
+  const name = layer === 'muscles' ? catalog.get(id).name.replace(/\b(right|left) /i, '') : (boneNames.get(id) ?? '')
+  if (layer === 'muscles' && ARM_MUSCLE.test(name) && !/of foot/i.test(name)) return 1
+  if (layer === 'skeleton') return ARM_BONE.test(name) && !/toe|foot|metatars/i.test(name) && Math.abs(x) > 0.12 ? 1 : 0
+  if (layer === 'muscles' && !CROSSES.test(name)) return 0
+  const { inside, along } = nearArm(x, y, z)
+  return inside * ease(-0.01, 0.11, along)
 }
 
 const SCALE = 1.8 // metres covered by the 16-bit range, centred on the body
@@ -138,7 +210,9 @@ const table = []
 for (const [name, { keep, error, want }] of Object.entries(layers)) {
   const verts = []
   const tris = []
-  for (const [id, p] of readLayer(name)) {
+  const parts = readLayer(name)
+  if (name === 'skin') border = armBorder(parts)
+  for (const [id, p] of parts) {
     if (!want(id)) continue
     const position = new Float32Array(p.position)
     let index = new Uint32Array(p.index)
@@ -151,7 +225,7 @@ for (const [name, { keep, error, want }] of Object.entries(layers)) {
     for (const v of index) {
       if (!map.has(v)) {
         map.set(v, verts.length)
-        verts.push([position[v * 3], position[v * 3 + 1], position[v * 3 + 2], normal[v * 3], normal[v * 3 + 1], normal[v * 3 + 2], name === 'muscles' ? part : 0, axis])
+        verts.push([position[v * 3], position[v * 3 + 1], position[v * 3 + 2], normal[v * 3], normal[v * 3 + 1], normal[v * 3 + 2], name === 'muscles' ? part : 0, axis, armWeight(name, id, position[v * 3], position[v * 3 + 1], position[v * 3 + 2])])
       }
       tris.push(map.get(v))
     }
@@ -163,7 +237,7 @@ for (const [name, { keep, error, want }] of Object.entries(layers)) {
   }
   let index = new Uint32Array(tris)
   const [remap, unique] = MeshoptEncoder.reorderMesh(index, true, true)
-  // 16 bytes a vertex: position (3 x 16 bit) and part, normal (3 x 8 bit), fibre direction (3 x 8 bit), padding.
+  // 16 bytes a vertex: position (3 x 16 bit) and part, normal (3 x 8 bit), fibre direction (3 x 8 bit), arm (8 bit).
   const data = new DataView(new ArrayBuffer(unique * 16))
   verts.forEach((v, i) => {
     const at = remap[i] * 16
@@ -172,6 +246,7 @@ for (const [name, { keep, error, want }] of Object.entries(layers)) {
     data.setUint16(at + 6, v[6], true)
     for (let k = 0; k < 3; k++) data.setInt8(at + 8 + k, Math.round(v[3 + k] * 127))
     for (let k = 0; k < 3; k++) data.setInt8(at + 12 + k, Math.round(v[7][k] * 127))
+    data.setInt8(at + 15, Math.round(v[8] * 127))
   })
   header.layers[name] = {
     vertices: unique,
