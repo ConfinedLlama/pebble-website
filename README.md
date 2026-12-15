@@ -69,6 +69,11 @@ Have a physiotherapist check that file.
 The model is `public/models/body.bin`, built by `tools/build-anatomy.mjs` from [Human Autonomy](https://github.com/Nirmitee-tech/human-autonomy).
 Its data comes from BodyParts3D under CC BY 4.0, which requires the credit in the footer. Do not remove it.
 
+**Phones.**
+Below 1024px the page is its own layout, not a squeezed desktop: one idea to a screen, and rows to swipe (`ui/SwipeRow.tsx`) in place of long stacks.
+Check changes in real Safari, not only in Chrome at phone size, and at the height Safari leaves visible: about 393 by 660 on an iPhone 17 and 375 by 553 on a small one.
+The `short` variant in `index.css` covers a phone on its side.
+
 All people and numbers in the previews are invented sample data in `src/components/product/sample.ts`.
 Suggested photography is in `docs/image-prompts.md`.
 

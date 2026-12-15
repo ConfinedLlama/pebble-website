@@ -22,7 +22,7 @@ export const EXERCISES: { value: string; label: string; work: Partial<Record<Gro
     value: 'squat',
     label: 'Squat',
     work: {
-      quads: 'Slow you on the way down, then straighten the knees.',
+      quads: 'Slow you down, then straighten the knees.',
       glutes: 'Extend the hips to bring you back up.',
       adductors: 'Help extend the hips from the bottom.',
       hamstrings: 'Cross the hip and the knee, and steady both.',

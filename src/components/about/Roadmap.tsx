@@ -16,12 +16,12 @@ export function Roadmap() {
   const reduced = useReducedMotion()
   useScrollProgress(list, 'pass', (p) => list.current!.style.setProperty('--t', String(range(p, 0.18, 0.55))), !reduced)
   return (
-    <section className="bg-sparrow-paper py-24 sm:py-36">
+    <section className="bg-sparrow-paper py-14 sm:py-36">
       <Container>
         <Reveal>
           <h2 className="t-title max-w-[14ch] text-sparrow-ink">What we are building, in order.</h2>
         </Reveal>
-        <ol ref={list} className="relative mt-14 grid gap-12 sm:mt-20 md:grid-cols-3 md:gap-8" style={{ '--t': reduced ? 1 : 0 } as CSSProperties}>
+        <ol ref={list} className="relative mt-8 grid gap-9 sm:mt-20 md:grid-cols-3 md:gap-8" style={{ '--t': reduced ? 1 : 0 } as CSSProperties}>
           <li aria-hidden="true" className="absolute top-2 bottom-2 left-[15px] w-0.5 bg-sparrow-line md:top-[13px] md:right-0 md:bottom-auto md:left-0 md:h-0.5 md:w-auto">
             <span className="block h-full w-full origin-top-left bg-sparrow-pine max-md:[transform:scaleY(var(--t))] md:[transform:scaleX(var(--t))]" />
           </li>

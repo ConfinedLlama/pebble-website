@@ -3,10 +3,12 @@ import { RepRing, type RingHandle } from '@/components/product/RepRing'
 import { Container } from '@/components/ui/Container'
 import { Reveal } from '@/components/ui/Reveal'
 import { Segmented } from '@/components/ui/Segmented'
-import { clamp, lerp, useReducedMotion, useTicker } from '@/lib/motion'
+import { setSlider, Slider } from '@/components/ui/Slider'
+import { clamp, COMPACT, lerp, useMedia, useReducedMotion, useSeen, useTicker } from '@/lib/motion'
 import { cueFor, LIMITS, newRepState, squatDepth, squatPose, stepRep, type Cue, type RepState } from '@/lib/pose'
 import { cn } from '@/lib/utils'
 
+const PERIOD = 3.6
 const SAMPLES = 150
 const TRACE = { w: 300, h: 90 }
 const traceY = (knee: number) => ((180 - knee) / 115) * TRACE.h
@@ -37,20 +39,33 @@ export function MovementLab() {
   const state = useRef<RepState>(newRepState())
   const reduced = useReducedMotion()
 
-  const [auto, setAuto] = useState(!reduced)
+  const compact = useMedia(COMPACT)
+  const seen = useSeen(root, 0.5)
+  const clock = useRef(0)
+
+  /* loop repeats until someone takes over. once plays a single rep and stops: on a phone, a handle that kept
+     sliding by itself would run away from the finger. */
+  const [play, setPlay] = useState<'loop' | 'once' | 'off'>(() => (reduced ? 'off' : matchMedia(COMPACT).matches ? 'once' : 'loop'))
   const [form, setForm] = useState<'good' | 'lean'>('good')
   const [cue, setCue] = useState<Cue>({ text: 'Ready when you are', tone: 'neutral' })
   const [reps, setReps] = useState<RepState['reps']>([])
 
-  useTicker(root, (dt, t) => {
+  useTicker(root, (dt) => {
     const d = depth.current
-    if (auto) d.target = squatDepth(t)
+    const playing = play === 'loop' || (play === 'once' && seen)
+    if (playing) {
+      clock.current += dt
+      if (play === 'once' && clock.current >= PERIOD) {
+        d.target = 0
+        setPlay('off')
+      } else d.target = squatDepth(clock.current, PERIOD)
+    }
     d.now = lerp(d.now, d.target, 1 - Math.exp(-dt * 16))
     tilt.current = lerp(tilt.current, form === 'lean' ? 1 : 0, 1 - Math.exp(-dt * 6))
     const pose = squatPose(d.now, tilt.current)
     ring.current?.draw(pose.angles)
     trunk.current!.textContent = String(Math.round(pose.angles.trunk))
-    if (auto) slider.current!.value = String(Math.round(d.now * 100))
+    if (playing) setSlider(slider.current, d.now)
 
     const next = cueFor(pose.angles)
     setCue((c) => (c.text === next.text ? c : next))
@@ -69,8 +84,17 @@ export function MovementLab() {
   })
 
   const take = (value: number) => {
-    setAuto(false)
+    setPlay('off')
     depth.current.target = clamp(value)
+  }
+  const start = (mode: 'loop' | 'once') => {
+    clock.current = 0
+    setPlay(mode)
+  }
+  // Standing up, good form and leaning look alike, so choosing one plays a rep to show the difference.
+  const choose = (next: 'good' | 'lean') => {
+    setForm(next)
+    if (play === 'off' && !reduced && depth.current.target < 0.15) start('once')
   }
   const reset = () => {
     state.current = newRepState()
@@ -78,54 +102,66 @@ export function MovementLab() {
   }
 
   const recent = reps.slice(-12)
+  const bars = (className: string) => (
+    <div aria-hidden="true" className={cn('flex gap-1.5', className)}>
+      {Array.from({ length: 12 }, (_, i) => (
+        <span key={i} className={cn('h-full flex-1 rounded-md transition-colors duration-500', recent[i] === 'clean' ? 'bg-sparrow-mint' : recent[i] ? 'bg-[#ffd79a]' : 'bg-white/10')} />
+      ))}
+    </div>
+  )
   return (
-    <section id="for-patients" className="bg-sparrow-ink py-20 text-white sm:py-36">
+    <section id="for-patients" data-nav="dark" className="bg-sparrow-ink pt-12 pb-12 text-white sm:py-36 short:py-8">
       <Container>
         <Reveal>
-          <h2 className="t-title max-w-[14ch] text-white">Like having someone in the room.</h2>
-          <p className="t-lead mt-5 max-w-[44ch] text-white/70">
-            Move the slider to squat. Reach the right depth and the ring closes.
+          <h2 className="t-title max-w-[14ch] text-white max-sm:max-w-none">Like having someone in the room.</h2>
+          <p className="t-lead mt-3 max-w-[44ch] text-white/70 sm:mt-5">
+            Slide to squat.<span className="max-sm:hidden"> Reach the right depth and the ring closes.</span>
+            <span className="sm:hidden"> Close the ring.</span>
           </p>
         </Reveal>
 
-        <div ref={root} className="mt-9 grid gap-3 sm:mt-16 lg:gap-4 lg:grid-cols-[1.25fr_1fr]">
-          <div className="flex flex-col rounded-[2rem] bg-white/[0.07] p-6 sm:p-9">
+        <div ref={root} className="mt-5 grid gap-3 sm:mt-16 lg:grid-cols-[1.25fr_1fr] lg:gap-4">
+          <div className="flex flex-col lg:rounded-[2rem] lg:bg-white/[0.07] lg:p-9 short:grid short:grid-cols-2 short:items-center short:gap-x-8">
             <div className="flex flex-1 flex-col items-center justify-center">
-              <RepRing ref={ring} angles={squatPose(0).angles} dark className="w-[min(62vw,36svh,340px)]" />
-              <p aria-live={auto ? 'off' : 'polite'} className={cn('t-tile mt-6 text-center transition-colors duration-300', TONES[cue.tone])}>
+              <RepRing ref={ring} angles={squatPose(0).angles} dark className="w-[min(56vw,29svh,340px)] lg:w-[min(36svh,340px)] short:w-[46svh]" />
+              <p aria-live={play === 'loop' ? 'off' : 'polite'} className={cn('t-tile mt-3.5 text-center transition-colors duration-300 lg:mt-6', TONES[cue.tone])}>
                 {cue.text}
               </p>
             </div>
-            <label className="mt-5 block text-sm text-white/70">
-              Squat depth
-              <input
-                ref={slider}
-                type="range"
-                min="0"
-                max="100"
-                defaultValue="0"
-                onChange={(e) => take(Number(e.target.value) / 100)}
-                className="range mt-1 w-full"
-              />
-            </label>
-            <div className="mt-3 flex flex-wrap items-center gap-3">
-              <Segmented label="Form" dark options={FORMS} value={form} onChange={setForm} className="min-w-[180px] flex-1" />
-              {!reduced && (
-                <button type="button" onClick={() => setAuto((a) => !a)} className="min-h-13 rounded-full bg-white/10 px-5 text-sm font-medium transition-colors hover:bg-white/20">
-                  {auto ? 'Pause' : 'Play reps'}
-                </button>
-              )}
+            <div>
+              <div className="mt-3 flex items-center gap-3 lg:hidden">
+                <p className="tnum w-14 text-[15px] text-white/70">
+                  <span className="font-semibold text-white">{reps.length}</span> {reps.length === 1 ? 'rep' : 'reps'}
+                </p>
+                {bars('h-3 flex-1')}
+              </div>
+              <div className="mt-1 lg:mt-5">
+                <p aria-hidden="true" className="text-sm text-white/70 max-lg:hidden">Squat depth</p>
+                <Slider ref={slider} label="Squat depth" onMove={take} />
+              </div>
+              <div className="mt-1 flex items-center gap-3 lg:mt-3">
+                <Segmented label="Form" dark options={FORMS} value={form} onChange={choose} className="min-w-0 flex-1" />
+                {!reduced && (
+                  <button
+                    type="button"
+                    onClick={() => (play === 'off' ? start(compact ? 'once' : 'loop') : setPlay('off'))}
+                    className="min-h-13 shrink-0 rounded-full bg-white/10 px-5 text-sm font-medium transition-colors hover:bg-white/20"
+                  >
+                    {play !== 'off' ? 'Pause' : compact ? 'Play rep' : 'Play reps'}
+                  </button>
+                )}
+              </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 lg:grid-rows-[auto_1fr_auto]">
-            <Tile className="col-span-2 max-lg:hidden">
+          <div className="grid grid-cols-2 gap-4 max-lg:hidden lg:grid-rows-[auto_1fr_auto]">
+            <Tile className="col-span-2">
               <p className="text-sm text-white/70">Trunk lean</p>
               <p className="tnum mt-1 text-[clamp(2.5rem,5vw,3.75rem)] leading-none font-semibold tracking-[-0.04em]">
                 <span ref={trunk}>4</span>°
               </p>
             </Tile>
-            <Tile className="col-span-2 flex flex-col max-lg:hidden">
+            <Tile className="col-span-2 flex flex-col">
               <div className="flex justify-between text-sm text-white/70">
                 <span>Knee angle, last 5 seconds</span>
                 <span>Target {LIMITS.target}°</span>
@@ -144,14 +180,7 @@ export function MovementLab() {
                   Reset
                 </button>
               </div>
-              <div aria-hidden="true" className="mt-4 flex gap-1.5">
-                {Array.from({ length: 12 }, (_, i) => (
-                  <span
-                    key={i}
-                    className={cn('h-7 flex-1 rounded-md transition-colors duration-500', recent[i] === 'clean' ? 'bg-sparrow-mint' : recent[i] ? 'bg-[#ffd79a]' : 'bg-white/10')}
-                  />
-                ))}
-              </div>
+              {bars('mt-4 h-7')}
               <p className="mt-3 text-sm text-white/70">
                 {reps.filter((r) => r === 'clean').length} clean, {reps.filter((r) => r !== 'clean').length} flagged
               </p>
@@ -159,7 +188,7 @@ export function MovementLab() {
           </div>
         </div>
 
-        <div className="mt-16 grid gap-10 sm:mt-24 md:grid-cols-3">
+        <div className="mt-16 hidden gap-10 sm:mt-24 md:grid md:grid-cols-3 short:hidden">
           {facts.map((f, i) => (
             <Reveal key={f.title} delay={i * 90}>
               <h3 className="text-xl font-semibold tracking-[-0.02em] text-white">{f.title}</h3>

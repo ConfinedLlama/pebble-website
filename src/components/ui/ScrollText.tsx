@@ -11,7 +11,7 @@ export function ScrollText({ text, className }: { text: string; className?: stri
   return (
     <p ref={ref} className={cn('t-title text-sparrow-ink', className)} style={{ '--t': reduced ? 1 : 0 } as CSSProperties}>
       {words.map((w, i) => (
-        <span key={i} style={{ opacity: `clamp(0.18, calc((var(--t) * 1.15 - ${(i / words.length).toFixed(3)}) * 7), 1)` }}>
+        <span key={i} style={{ opacity: `clamp(0.3, calc((var(--t) * 1.15 - ${(i / words.length).toFixed(3)}) * 7), 1)` }}>
           {w}{' '}
         </span>
       ))}

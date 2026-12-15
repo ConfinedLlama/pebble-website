@@ -14,19 +14,25 @@ export const smooth = (t: number) => t * t * (3 - 2 * t)
 export const range = (v: number, a: number, b: number) => clamp((v - a) / (b - a))
 
 const REDUCED = '(prefers-reduced-motion: reduce)'
+/** Below the large breakpoint: phones and small tablets. */
+export const COMPACT = '(max-width: 1023.98px)'
+/** A phone on its side. Matches the `short` variant in index.css. */
+export const SHORT = '(orientation: landscape) and (max-height: 500px)'
+
 export const prefersReducedMotion = () => matchMedia(REDUCED).matches
 
-export function useReducedMotion() {
+export function useMedia(query: string) {
   return useSyncExternalStore(
     (notify) => {
-      const q = matchMedia(REDUCED)
+      const q = matchMedia(query)
       q.addEventListener('change', notify)
       return () => q.removeEventListener('change', notify)
     },
-    prefersReducedMotion,
+    () => matchMedia(query).matches,
     () => false,
   )
 }
+export const useReducedMotion = () => useMedia(REDUCED)
 
 type Tracked = { el: HTMLElement; mode: ScrollMode; write: (p: number) => void; now: number; target: number }
 /**
@@ -43,7 +49,8 @@ let last = 0
 function measure({ el, mode }: Tracked) {
   const r = el.getBoundingClientRect()
   const vh = window.innerHeight
-  if (mode === 'pin') return clamp(-r.top / Math.max(1, r.height - vh))
+  // Measured against the pinned child, not the window, so Safari's address bar coming and going changes nothing.
+  if (mode === 'pin') return clamp(-r.top / Math.max(1, r.height - ((el.firstElementChild as HTMLElement)?.offsetHeight || vh)))
   if (mode === 'enter') return clamp((vh - r.top) / vh)
   return clamp((vh - r.top) / (vh + r.height))
 }
@@ -53,12 +60,14 @@ function loop(time: number) {
   const dt = Math.min(0.05, (time - last) / 1000 || 0.016)
   last = time
   for (const t of tracked) t.target = measure(t)
+  // A finger already moves smoothly. Easing on top of it would only make the page feel behind.
+  const direct = matchMedia('(pointer: coarse)').matches
   let moving = false
   for (const t of tracked) {
     if (t.now === t.target) continue
     const gap = t.target - t.now
     // Ease towards the scroll so a mouse wheel's jumps look continuous; snap across long jumps.
-    t.now = Math.abs(gap) < 0.0004 || Math.abs(gap) > 0.6 ? t.target : t.now + gap * (1 - Math.exp(-dt * 11))
+    t.now = direct || Math.abs(gap) < 0.0004 || Math.abs(gap) > 0.6 ? t.target : t.now + gap * (1 - Math.exp(-dt * 11))
     t.write(t.now)
     if (t.now !== t.target) moving = true
   }
@@ -128,15 +137,15 @@ export function useTicker(ref: RefObject<Element | null>, tick: (dt: number, ela
 }
 
 /** True once the element has come into view. */
-export function useSeen(ref: RefObject<Element | null>, amount = 0.2) {
+export function useSeen(ref: RefObject<Element | null>, amount = 0.2, margin = '0px') {
   const [seen, setSeen] = useState(false)
   useEffect(() => {
     const el = ref.current
     if (!el || seen) return
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && setSeen(true), { threshold: amount })
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setSeen(true), { threshold: amount, rootMargin: margin })
     io.observe(el)
     return () => io.disconnect()
-  }, [ref, seen, amount])
+  }, [ref, seen, amount, margin])
   return seen
 }
 

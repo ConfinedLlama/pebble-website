@@ -1,13 +1,33 @@
 import { useRef, useState, type ReactNode } from 'react'
-import { LivePhone } from '@/components/product/LivePhone'
+import { FitPhone } from '@/components/product/FitPhone'
 import { Container } from '@/components/ui/Container'
+import { SwipeRow } from '@/components/ui/SwipeRow'
 import { clamp, range, useReducedMotion, useScrollProgress } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
-const steps: { title: string; body: string; phone?: boolean; scene: ReactNode }[] = [
-  { title: 'Prescribe', body: 'The physiotherapist builds a programme and assigns it to the patient.', scene: <Programme /> },
-  { title: 'Perform', body: 'The patient props up a phone at home. Pebble reads their joint angles and cues every rep.', phone: true, scene: <LivePhone className="shrink-0 lg:scale-[min(1.1,calc(68svh/530px))]" /> },
-  { title: 'Review', body: 'Adherence, form scores and flagged reps are ready before the next session.', scene: <Summary /> },
+/** scene is for the large pinned stage, card for the smaller panel on phones. */
+const steps: { title: string; body: string; brief: string; scene: ReactNode; card: ReactNode }[] = [
+  {
+    title: 'Prescribe',
+    body: 'The physiotherapist builds a programme and assigns it to the patient.',
+    brief: 'The physiotherapist builds the programme.',
+    scene: <Programme />,
+    card: <Programme />,
+  },
+  {
+    title: 'Perform',
+    body: 'The patient props up a phone at home. Pebble reads their joint angles and cues every rep.',
+    brief: 'Pebble reads joint angles and cues every rep.',
+    scene: <FitPhone className="h-full w-full" max={1.1} />,
+    card: <SetCard />,
+  },
+  {
+    title: 'Review',
+    body: 'Adherence, form scores and flagged reps are ready before the next session.',
+    brief: 'Scores and flagged reps, before the next visit.',
+    scene: <Summary />,
+    card: <Summary />,
+  },
 ]
 
 /** Three steps. Large screens pin one stage and scroll through it; phones get cards to swipe. */
@@ -18,8 +38,7 @@ export function HowItWorks() {
   const reduced = useReducedMotion()
 
   useScrollProgress(section, 'pin', (p) => {
-    const at = clamp(Math.floor(p * steps.length), 0, steps.length - 1)
-    setActive(at)
+    setActive(clamp(Math.floor(p * steps.length), 0, steps.length - 1))
     bars.current.forEach((b, i) => b && (b.style.transform = `scaleX(${range(p * steps.length, i, i + 1)})`))
   })
 
@@ -32,21 +51,24 @@ export function HowItWorks() {
 
   return (
     <section id="how-it-works" className="bg-white">
-      <div className="py-20 lg:hidden">
+      <div className="py-14 lg:hidden">
         <Container>
           <h2 className="t-title text-sparrow-ink">From the clinic to home and back.</h2>
         </Container>
-        <ol className="swipe mt-9 gap-3 px-5 sm:px-8">
-          {steps.map((s) => (
-            <li key={s.title} className="sparrow-mint-bg flex h-[560px] w-[min(84vw,380px)] flex-col overflow-hidden rounded-[2rem] p-6">
-              <h3 className="t-tile text-sparrow-ink">{s.title}</h3>
-              <p className="mt-2 text-[17px] leading-snug text-sparrow-ink/80">{s.body}</p>
-              <div aria-hidden="true" className={s.phone ? 'mt-6 flex justify-center' : 'mt-auto'}>
-                {s.scene}
+        <SwipeRow label="How Pebble works" ordered className="mt-6">
+          {steps.map((s, i) => (
+            <div key={s.title} className="sparrow-mint-bg flex h-[min(27rem,calc(100svh-9.5rem))] min-h-[26rem] w-[min(80vw,360px)] flex-col justify-between gap-4 overflow-hidden rounded-[2rem] p-5">
+              <div>
+                <h3 className="t-tile text-sparrow-ink">
+                  <span className="mr-2 text-sparrow-pine">{i + 1}</span>
+                  {s.title}
+                </h3>
+                <p className="mt-1.5 text-[17px] leading-snug text-sparrow-ink/80">{s.brief}</p>
               </div>
-            </li>
+              <div aria-hidden="true">{s.card}</div>
+            </div>
           ))}
-        </ol>
+        </SwipeRow>
       </div>
 
       <div ref={section} className="h-[340svh] max-lg:hidden">
@@ -81,7 +103,7 @@ export function HowItWorks() {
                 <div
                   key={s.title}
                   className={cn(
-                    'absolute inset-0 flex items-center justify-center p-5 transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                    'absolute inset-0 flex items-center justify-center p-6 transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]',
                     i === active ? 'opacity-100' : i < active ? '-translate-y-10 scale-95 opacity-0' : 'translate-y-14 scale-95 opacity-0',
                   )}
                 >
@@ -96,48 +118,73 @@ export function HowItWorks() {
   )
 }
 
+const panel = 'w-full max-w-sm rounded-[1.4rem] bg-white p-5 shadow-[0_30px_70px_-30px_rgba(14,42,36,0.4)] lg:rounded-[1.6rem] lg:p-6'
+const row = 'flex items-center justify-between py-2.5 text-[15px] lg:py-3.5'
+
 function Programme() {
   return (
-    <div className="w-full max-w-sm rounded-[1.6rem] bg-white p-6 shadow-[0_30px_70px_-30px_rgba(14,42,36,0.4)]">
+    <div className={panel}>
       <p className="text-sm text-sparrow-slate">Programme for A. Lim</p>
       <p className="mt-0.5 text-xl font-semibold tracking-[-0.02em] text-sparrow-ink">ACL rehab, week 6</p>
-      <ul className="mt-5 divide-y divide-sparrow-ink/[0.07]">
+      <ul className="mt-3 divide-y divide-sparrow-ink/[0.07] lg:mt-5">
         {[
           ['Bodyweight squat', '3 × 12'],
           ['Sit to stand', '3 × 10'],
           ['Heel slide', '2 × 15'],
         ].map(([name, dose]) => (
-          <li key={name} className="flex items-center justify-between py-3.5 text-[15px]">
+          <li key={name} className={row}>
             <span className="font-medium text-sparrow-ink">{name}</span>
             <span className="tnum text-sparrow-slate">{dose}</span>
           </li>
         ))}
       </ul>
-      <div className="mt-4 rounded-full bg-sparrow-pine py-3 text-center text-[15px] font-medium text-white">Assign to patient</div>
+      <p className="mt-2 flex items-center justify-center gap-2 rounded-2xl bg-sparrow-paper py-2.5 text-[15px] font-medium text-sparrow-pine lg:mt-4 lg:py-3">
+        <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="m3 8.5 3.2 3.2L13 4.8" />
+        </svg>
+        Assigned to A. Lim
+      </p>
+    </div>
+  )
+}
+
+/** The patient's set in progress, in words and numbers. The ring has its own section. */
+function SetCard() {
+  return (
+    <div className={panel}>
+      <div className="flex justify-between text-sm text-sparrow-slate">
+        <span>Bodyweight squat</span>
+        <span>Set 2 of 3</span>
+      </div>
+      <p className="mt-5 text-[1.75rem] leading-none font-semibold tracking-[-0.03em] text-sparrow-pine">A little lower</p>
+      <p className="tnum mt-6 text-[3.5rem] leading-none font-semibold tracking-[-0.05em] text-sparrow-ink">
+        8 <span className="text-xl tracking-[-0.02em] text-sparrow-slate">of 12 reps</span>
+      </p>
+      <div className="mt-5 flex gap-1">
+        {Array.from({ length: 12 }, (_, i) => (
+          <span key={i} className={cn('h-2.5 flex-1 rounded-full', i < 8 ? 'bg-sparrow-pine' : 'bg-sparrow-mist')} />
+        ))}
+      </div>
     </div>
   )
 }
 
 function Summary() {
   return (
-    <div className="w-full max-w-sm rounded-[1.6rem] bg-white p-6 shadow-[0_30px_70px_-30px_rgba(14,42,36,0.4)]">
+    <div className={panel}>
       <p className="text-sm text-sparrow-slate">Since the last session</p>
-      <div className="mt-4 flex items-center gap-5">
-        <svg viewBox="0 0 120 120" className="h-28 w-28 -rotate-90">
-          <circle cx="60" cy="60" r="50" fill="none" stroke="var(--sparrow-mist)" strokeWidth="13" />
-          <circle cx="60" cy="60" r="50" fill="none" stroke="var(--sparrow-pine)" strokeWidth="13" strokeLinecap="round" pathLength="100" strokeDasharray="84 100" />
-        </svg>
-        <div>
-          <p className="tnum text-[2.75rem] leading-none font-semibold tracking-[-0.04em] text-sparrow-ink">84%</p>
-          <p className="mt-1.5 text-[15px] text-sparrow-slate">of sessions done</p>
-        </div>
+      <p className="tnum mt-3 text-[3.25rem] leading-none font-semibold tracking-[-0.05em] text-sparrow-ink lg:text-[4rem]">
+        84% <span className="text-base tracking-[-0.01em] text-sparrow-slate">of sessions</span>
+      </p>
+      <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-sparrow-mist">
+        <div className="h-full w-[84%] rounded-full bg-sparrow-pine" />
       </div>
-      <dl className="mt-5 divide-y divide-sparrow-ink/[0.07] text-[15px]">
+      <dl className="mt-3 divide-y divide-sparrow-ink/[0.07] lg:mt-5">
         {[
           ['Form score', '86, up from 79'],
           ['Flagged reps', '12 to review'],
         ].map(([k, v]) => (
-          <div key={k} className="flex justify-between py-3.5">
+          <div key={k} className={row}>
             <dt className="text-sparrow-slate">{k}</dt>
             <dd className="tnum font-medium text-sparrow-ink">{v}</dd>
           </div>

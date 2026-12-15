@@ -6,7 +6,8 @@ export const contact = {
 
 /** There is no sign-up or login yet, so every call to action opens an email. */
 export const links = {
-  demo: `mailto:${contact.email}?subject=${encodeURIComponent('Pebble demo')}`,
+  demo: `mailto:${contact.email}?subject=${encodeURIComponent('Pebble demo')}&body=${encodeURIComponent('Hello,\n\nI would like to see Pebble.\n\nClinic: \nBest time to talk: ')}`,
+  feedback: `mailto:${contact.email}?subject=${encodeURIComponent('Thoughts on Pebble')}`,
   contact: `mailto:${contact.email}`,
 }
 

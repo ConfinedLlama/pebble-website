@@ -5,9 +5,9 @@ import { squatPose } from '@/lib/pose'
 import { cn } from '@/lib/utils'
 
 const stages = [
-  { title: 'First, it finds the joints.', body: 'A pose model locates the body joints in every frame of the camera feed.' },
-  { title: 'Then it measures the angles.', body: 'Those points become the joint angles that define a movement, such as the knee, hip and trunk.' },
-  { title: 'Then it judges the rep.', body: 'The models learn from correct and incorrect versions of the same exercise, labelled the way a clinician would judge them.' },
+  { title: 'First, it finds the joints.', body: 'A pose model locates the body joints in every frame of the camera feed.', brief: 'A pose model locates them in every frame of the camera feed.' },
+  { title: 'Then it measures the angles.', body: 'Those points become the joint angles that define a movement, such as the knee, hip and trunk.', brief: 'Knee, hip and trunk, all the way through the movement.' },
+  { title: 'Then it judges the rep.', body: 'The models learn from correct and incorrect versions of the same exercise, labelled the way a clinician would judge them.', brief: 'It learns from correct and incorrect reps, labelled the way a clinician would.' },
 ]
 
 /* A camera frame as a grid of points. Three of them turn out to be a hip, a knee and an ankle. */
@@ -52,7 +52,7 @@ export function Technology() {
       const c = joints.current[i]!
       c.cx.baseVal.value = q.x
       c.cy.baseVal.value = q.y
-      c.r.baseVal.value = lerp(3, 13, smooth(range(p, 0.08 + i * 0.05, 0.18 + i * 0.05)))
+      c.r.baseVal.value = lerp(6, 13, smooth(range(p, i * 0.04, 0.08 + i * 0.04)))
     })
     limbs.current!.setAttribute('points', at.map((q) => `${q.x},${q.y}`).join(' '))
     const [h, k, a] = at
@@ -65,18 +65,19 @@ export function Technology() {
     number.current!.textContent = `${Math.round(pose.angles.knee)}°`
     ring.current!.style.strokeDashoffset = String(100 - 100 * smooth(range(p, 0.68, 0.84)))
     const s = stage.current!.style
-    s.setProperty('--found', String(range(p, 0.1, 0.3)))
+    s.setProperty('--found', String(range(p, 0, 0.2)))
     s.setProperty('--limb', String(range(p, 0.28, 0.36)))
     s.setProperty('--arc', String(range(p, 0.36, 0.44)))
     s.setProperty('--ring', String(range(p, 0.66, 0.7)))
-    s.setProperty('--done', String(smooth(range(p, 0.82, 0.9))))
+    s.setProperty('--clear', String(range(p, 0.7, 0.78)))
+    s.setProperty('--done', String(smooth(range(p, 0.8, 0.88))))
   })
 
   return (
-    <section ref={section} id="technology" className={cn('bg-sparrow-paper', reduced ? 'py-24' : 'h-[300svh] lg:h-[360svh]')}>
-      <div className={cn(!reduced && 'sticky top-0 flex h-svh flex-col pt-13')}>
-        <Container className="grid min-h-0 flex-1 items-center gap-x-16 gap-y-4 py-6 max-lg:grid-rows-[minmax(0,1fr)_auto] lg:grid-cols-2">
-          <div ref={stage} aria-hidden="true" className="h-full max-h-[560px] w-full max-lg:min-h-[260px] lg:order-2" style={{ '--found': 0, '--limb': 0, '--arc': 0, '--ring': 0, '--done': 0 } as CSSProperties}>
+    <section ref={section} id="technology" className={cn('bg-sparrow-paper', reduced ? 'py-24' : 'h-[240svh] lg:h-[360svh]')}>
+      <div className={cn(!reduced && 'sticky top-0 flex h-svh flex-col overflow-hidden pt-13')}>
+        <Container className="grid min-h-0 flex-1 items-center gap-x-16 gap-y-5 pt-5 pb-7 max-lg:grid-rows-[minmax(0,1fr)_auto] lg:grid-cols-2 lg:py-6 short:grid-cols-2 short:grid-rows-[minmax(0,1fr)] short:py-4">
+          <div ref={stage} aria-hidden="true" className="h-full max-h-[560px] min-h-0 w-full lg:order-2 short:order-2" style={{ '--found': 0, '--limb': 0, '--arc': 0, '--ring': 0, '--clear': 0, '--done': 0 } as CSSProperties}>
             <svg viewBox={`-30 -30 ${SIZE + 60} ${SIZE + 60}`} className="h-full w-full overflow-visible">
               <g fill="var(--sparrow-pine)" style={{ opacity: 'calc(0.42 - var(--found) * 0.14 - var(--ring) * 0.28)' }}>
                 {grid.map((g, i) => (
@@ -85,7 +86,7 @@ export function Technology() {
               </g>
               <circle cx={SIZE / 2} cy={SIZE / 2} r="178" fill="none" stroke="var(--sparrow-mist)" strokeWidth="26" style={{ opacity: 'var(--ring)' }} />
               <circle ref={ring} cx={SIZE / 2} cy={SIZE / 2} r="178" fill="none" stroke="var(--sparrow-pine)" strokeWidth="26" strokeLinecap="round" pathLength="100" strokeDasharray="100" strokeDashoffset="100" transform={`rotate(-90 ${SIZE / 2} ${SIZE / 2})`} style={{ opacity: 'var(--ring)' }} />
-              <g style={{ opacity: 'calc(1 - var(--done))' }}>
+              <g style={{ opacity: 'calc(1 - var(--clear))' }}>
                 <polyline ref={limbs} fill="none" stroke="var(--sparrow-pine)" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" style={{ opacity: 'var(--limb)' }} />
                 <path ref={wedge} fill="none" stroke="var(--sparrow-seafoam)" strokeWidth="9" strokeLinecap="round" style={{ opacity: 'var(--arc)' }} />
                 {START.map((j, i) => (
@@ -101,7 +102,7 @@ export function Technology() {
               </g>
             </svg>
           </div>
-          <div className="lg:order-1">
+          <div className="lg:order-1 short:order-1">
             <h2 className="text-[17px] font-medium text-sparrow-pine">How the form analysis works</h2>
             <div className={cn('grid', reduced ? 'gap-10 pt-4' : 'pt-3')}>
               {stages.map((s, i) => (
@@ -114,7 +115,10 @@ export function Technology() {
                   )}
                 >
                   <h3 className="t-title max-w-[12ch] text-sparrow-ink">{s.title}</h3>
-                  <p className="t-lead mt-4 max-w-[36ch] text-sparrow-slate">{s.body}</p>
+                  <p className="t-lead mt-3 max-w-[36ch] text-sparrow-slate lg:mt-4">
+                    <span className="max-lg:hidden">{s.body}</span>
+                    <span className="lg:hidden">{s.brief}</span>
+                  </p>
                 </div>
               ))}
             </div>

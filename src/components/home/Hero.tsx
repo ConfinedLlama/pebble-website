@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { FitPhone } from '@/components/product/FitPhone'
 import { LivePhone } from '@/components/product/LivePhone'
 import { ProductDashboard } from '@/components/product/ProductDashboard'
 import { Button } from '@/components/ui/Button'
@@ -13,7 +14,6 @@ export function Hero() {
   const stage = useRef<HTMLDivElement>(null)
   const screen = useRef<HTMLDivElement>(null)
   const phone = useRef<HTMLDivElement>(null)
-  const lead = useRef<HTMLDivElement>(null)
   const reduced = useReducedMotion()
 
   useScrollProgress(
@@ -22,21 +22,20 @@ export function Hero() {
     (p) => {
       const k = smooth(range(p, 0.25, 0.85))
       screen.current!.style.transform = `perspective(1800px) rotateX(${(22 * (1 - k)).toFixed(2)}deg) scale(${(0.92 + 0.08 * k).toFixed(4)})`
-      lead.current!.style.transform = `translateY(${(64 * (1 - k)).toFixed(1)}px)`
       phone.current!.style.transform = `translateY(${(90 * (1 - k)).toFixed(1)}px)`
     },
     !reduced,
   )
 
   return (
-    <section className="overflow-x-clip pt-[clamp(3.5rem,9vh,7rem)]">
+    <section className="overflow-x-clip pt-9 sm:pt-[clamp(3.5rem,9vh,7rem)]">
       <Container className="text-center">
-        <Headline text="Rehab doesn't stop when the appointment does." className="mx-auto max-w-[16ch]" />
-        <Reveal delay={450}>
-          <p className="t-lead mx-auto mt-7 max-w-[34ch] text-sparrow-slate sm:max-w-[44ch]">
+        <Headline text="Rehab doesn’t stop when the appointment does." className="mx-auto max-w-[16ch]" />
+        <Reveal delay={120}>
+          <p className="t-lead mx-auto mt-4 max-w-[34ch] text-sparrow-slate sm:mt-7 sm:max-w-[44ch]">
             Pebble coaches patients through their exercises at home, and shows their physiotherapist how it went.
           </p>
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-1">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-1">
             <Button href={links.demo}>Book a demo</Button>
             <Button href="#how-it-works" variant="text">
               See how it works
@@ -45,11 +44,9 @@ export function Hero() {
         </Reveal>
       </Container>
 
-      <div ref={stage} className="mx-auto mt-12 max-w-[1360px] px-3 sm:mt-20 sm:px-6">
+      <div ref={stage} className="mx-auto mt-6 max-w-[1360px] px-3 sm:mt-20 sm:px-6">
         <div className="sparrow-mint-bg overflow-hidden rounded-[2.25rem] md:hidden">
-          <div ref={lead} className="flex h-[480px] justify-center pt-10 will-change-transform">
-            <LivePhone className="shrink-0 self-start" />
-          </div>
+          <FitPhone className="h-[474px] py-6" max={0.82} />
         </div>
         <div className="sparrow-mint-bg rounded-[2.75rem] px-10 pt-16 pb-20 max-md:hidden">
           <div className="relative mx-auto max-w-[1120px]">

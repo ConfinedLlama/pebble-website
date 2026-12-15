@@ -2,9 +2,8 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { EXERCISES, GROUPS, groupOf, PARTS, type Group } from '@/components/anatomy/exercises'
 import type { Anatomy, JointName } from '@/components/anatomy/scene'
 import { Container } from '@/components/ui/Container'
-import { Reveal } from '@/components/ui/Reveal'
 import { Segmented } from '@/components/ui/Segmented'
-import { range, useReducedMotion, useScrollProgress } from '@/lib/motion'
+import { COMPACT, range, useMedia, useReducedMotion, useScrollProgress, useSeen } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
 const JOINTS: { name: JointName; label: string }[] = [
@@ -28,12 +27,15 @@ export function Muscles() {
   const seen = useRef(0)
   const press = useRef<{ x: number; y: number; moved: boolean } | null>(null)
   const reduced = useReducedMotion()
+  const compact = useMedia(COMPACT)
+  const inView = useSeen(frame, 0.5)
 
   const [status, setStatus] = useState<'waiting' | 'ready' | 'failed'>('waiting')
   const [exercise, setExercise] = useState(EXERCISES[0].value)
   const [focus, setFocus] = useState<Group | null>(null)
   const [joint, setJoint] = useState<JointName | null>(null)
   const [hovered, setHovered] = useState<number | null>(null)
+  const [shown, setShown] = useState(9) // how many of the exercise's groups have lit up so far
 
   const { work } = EXERCISES.find((e) => e.value === exercise)!
   const groups = Object.keys(work) as Group[]
@@ -41,12 +43,14 @@ export function Muscles() {
     const all = new Set<number>()
     const some = new Set<number>()
     GROUP_OF.forEach((g, i) => {
-      if (!g || !work[g]) return
+      if (!g || !work[g] || groups.indexOf(g) >= shown) return
       all.add(i)
       if (g === focus) some.add(i)
     })
     return { worked: all, focused: focus ? some : null }
-  }, [work, focus])
+    // groups follows work
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [work, focus, shown])
 
   useEffect(() => {
     const el = frame.current!
@@ -56,8 +60,12 @@ export function Muscles() {
         if (!e.isIntersecting) return
         near.disconnect()
         try {
+          // The code and the model travel together rather than one after the other.
+          const model = fetch('/models/body.bin')
+          model.catch(() => {})
           const { createAnatomy } = await import('@/components/anatomy/scene')
           const made = await createAnatomy({
+            model,
             canvas: canvas.current!,
             parts: PARTS.length,
             still: reduced,
@@ -68,6 +76,7 @@ export function Muscles() {
                 if (dot) {
                   dot.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`
                   dot.dataset.front = String(p.front)
+                  dot.dataset.side = p.x < canvas.current!.clientWidth / 2 ? 'left' : 'right'
                 }
               })
               for (const s of [0, 1]) {
@@ -84,7 +93,7 @@ export function Muscles() {
           if (!gone) setStatus('failed')
         }
       },
-      { rootMargin: '900px 0px' },
+      { rootMargin: '250% 0px' },
     )
     near.observe(el)
     return () => {
@@ -104,10 +113,46 @@ export function Muscles() {
 
   useEffect(() => anatomy.current?.light(worked, focused), [worked, focused, status])
 
-  useScrollProgress(frame, 'enter', (p) => {
-    seen.current = range(p, 0.35, 0.95)
+  // With room beside the text the muscles climb as you scroll. A phone shows the body for less of the scroll,
+  // so there they sweep up by themselves as soon as it is in view.
+  useScrollProgress(
+    frame,
+    'enter',
+    (p) => {
+      seen.current = range(p, 0.35, 0.95)
+      anatomy.current?.reveal(seen.current)
+    },
+    !compact,
+  )
+  useEffect(() => {
+    if (!compact) return
+    seen.current = inView ? 1 : 0
     anatomy.current?.reveal(seen.current)
-  })
+  }, [compact, inView])
+
+  // A new exercise turns to its leading muscles, then lights its groups one after another.
+  const change = (value: string) => {
+    const first = Object.keys(EXERCISES.find((e) => e.value === value)!.work)[0] as Group
+    setExercise(value)
+    setFocus(null)
+    setJoint(null)
+    anatomy.current?.point(null)
+    anatomy.current?.look({ yaw: GROUPS[first].face })
+    if (reduced) return
+    setShown(0)
+  }
+  useEffect(() => {
+    if (shown >= groups.length) return
+    const t = setTimeout(() => setShown((n) => n + 1), shown ? 160 : 380)
+    return () => clearTimeout(t)
+  }, [shown, groups.length])
+
+  const whole = () => {
+    setFocus(null)
+    setJoint(null)
+    anatomy.current?.point(null)
+    anatomy.current?.look({})
+  }
 
   const choose = (g: Group) => {
     const next = g === focus ? null : g
@@ -119,6 +164,7 @@ export function Muscles() {
   const zoom = (j: JointName) => {
     const next = j === joint ? null : j
     setJoint(next)
+    setFocus(null)
     anatomy.current?.point(null)
     anatomy.current?.look(next ? { joint: next } : {})
   }
@@ -148,34 +194,30 @@ export function Muscles() {
   const title = hovered !== null ? PARTS[hovered].name : focus ? GROUPS[focus].label : null
   const role = group ? work[group] : undefined
 
+  const caption = hovered !== null || focus !== null
   return (
-    <section ref={section} id="muscles" className="relative overflow-hidden bg-sparrow-ink text-white">
-      <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_50%_60%_at_66%_48%,#1b4a3e,transparent_72%)]" />
-      <Container className="relative grid grid-cols-1 pt-20 pb-14 lg:min-h-[max(100svh,820px)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:content-center lg:py-16">
-        <Reveal className="lg:col-start-1 lg:row-start-1 lg:self-end">
+    <section ref={section} id="muscles" data-nav="dark" className="relative overflow-hidden bg-sparrow-ink text-white">
+      <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_80%_45%_at_50%_48%,#1b4a3e,transparent_72%)] lg:bg-[radial-gradient(ellipse_50%_60%_at_66%_48%,#1b4a3e,transparent_72%)]" />
+      <Container className="relative flex min-h-[calc(100svh-3.25rem)] flex-col pt-7 pb-5 lg:grid lg:min-h-[max(100svh,820px)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:content-center lg:py-16 short:grid short:grid-cols-2 short:gap-x-8">
+        <div className="lg:col-start-1 lg:row-start-1 lg:self-end">
           <h2 className="t-title max-w-[11ch] text-white">A lot happens in one rep.</h2>
-          <p className="t-lead mt-5 max-w-[32ch] text-white/70">
-            <span className="pointer-coarse:hidden">Hover over a muscle to name it.</span>
-            <span className="pointer-fine:hidden">Tap a muscle to name it.</span> Drag to turn the body.
-          </p>
-        </Reveal>
+          <p className="t-lead mt-5 max-w-[32ch] text-white/70 max-lg:hidden">Hover over a muscle to name it. Drag to turn the body.</p>
+        </div>
 
-        <div className="max-lg:order-3 lg:col-start-1 lg:row-start-2">
-          <Segmented
-            label="Exercise"
-            dark
-            options={EXERCISES}
-            value={exercise}
-            onChange={(v) => {
-              setExercise(v)
-              setFocus(null)
-              setJoint(null)
-              anatomy.current?.point(null)
-              anatomy.current?.look({})
-            }}
-            className="max-w-[400px] lg:mt-8"
-          />
-          <ul className="swipe mt-3 gap-2 max-lg:-mx-5 max-lg:px-5 max-lg:[scroll-snap-type:none] sm:max-lg:-mx-8 sm:max-lg:px-8 lg:mt-7 lg:block lg:max-w-[400px] lg:overflow-visible">
+        <div className="max-lg:order-3 lg:col-start-1 lg:row-start-2 short:order-none short:col-start-1">
+          {/* On phones the name of a muscle goes here, under the body, so it never covers what it describes. */}
+          <div aria-live="polite" className="flex min-h-[3.75rem] flex-col justify-center text-center lg:hidden">
+            {caption ? (
+              <>
+                <p className="text-[17px] leading-tight font-semibold tracking-[-0.02em]">{title}</p>
+                <p className="mt-0.5 text-[15px] leading-tight text-white/70">{role ?? 'Not one of the main muscles here.'}</p>
+              </>
+            ) : (
+              <p className="text-[15px] text-white/70">{status === 'ready' ? 'Tap a muscle to name it. Drag to turn.' : status === 'waiting' ? 'Loading the body' : ''}</p>
+            )}
+          </div>
+          <Segmented label="Exercise" dark options={EXERCISES} value={exercise} onChange={change} className="mt-1 max-w-[400px] max-lg:mx-auto lg:mt-8" />
+          <ul className="swipe mt-2.5 gap-2 max-lg:-mx-5 max-lg:px-5 max-lg:[scroll-snap-type:none] sm:max-lg:-mx-8 sm:max-lg:px-8 lg:mt-7 lg:block lg:max-w-[400px] lg:overflow-visible">
             {groups.map((g) => (
               <li key={g} className="lg:border-b lg:border-white/10">
                 <button
@@ -183,12 +225,12 @@ export function Muscles() {
                   aria-pressed={g === focus}
                   onClick={() => choose(g)}
                   className={cn(
-                    'flex min-h-11 w-full items-center gap-3 text-left text-[15px] font-medium transition-colors max-lg:rounded-full max-lg:bg-white/10 max-lg:px-4 lg:min-h-13 lg:text-[17px]',
-                    g === focus ? 'text-[#7df0c8] max-lg:bg-white/20' : 'text-white/80 hover:text-white',
-                    group === g && 'text-[#7df0c8]',
+                    'flex min-h-11 w-full items-center gap-3 text-left text-[15px] font-medium transition-colors max-lg:rounded-full max-lg:px-4 lg:min-h-13 lg:text-[17px]',
+                    g === focus ? 'text-[#7df0c8] max-lg:bg-[#7df0c8] max-lg:text-sparrow-ink' : 'text-white/80 hover:text-white max-lg:bg-white/10',
+                    group === g && g !== focus && 'text-[#7df0c8]',
                   )}
                 >
-                  <span className={cn('h-2 w-2 shrink-0 rounded-full transition-transform duration-300', group === g ? 'scale-150 bg-[#7df0c8]' : 'bg-sparrow-seafoam/70')} />
+                  <span className={cn('h-2 w-2 shrink-0 rounded-full transition-transform duration-300 max-lg:hidden', group === g ? 'scale-150 bg-[#7df0c8]' : 'bg-sparrow-seafoam/70')} />
                   {GROUPS[g].label}
                 </button>
               </li>
@@ -196,7 +238,10 @@ export function Muscles() {
           </ul>
         </div>
 
-        <div ref={frame} className="relative h-[min(62svh,620px)] max-lg:order-2 max-lg:-mx-5 max-lg:my-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-[min(90svh,880px)]">
+        <div
+          ref={frame}
+          className="relative min-h-[14.5rem] flex-1 max-lg:order-2 max-lg:-mx-5 max-lg:mt-1 sm:max-lg:-mx-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-[min(90svh,880px)] short:order-none short:col-start-2 short:row-span-2 short:row-start-1 short:mx-0"
+        >
           <canvas
             ref={canvas}
             role="img"
@@ -212,15 +257,23 @@ export function Muscles() {
               anatomy.current?.release()
             }}
             onPointerLeave={(e) => e.pointerType !== 'touch' && anatomy.current?.point(null)}
-            className={cn('absolute inset-0 h-full w-full cursor-grab touch-pan-y [mask-image:linear-gradient(transparent,#000_9%,#000_91%,transparent),linear-gradient(90deg,transparent,#000_9%,#000_91%,transparent)] [mask-composite:intersect] transition-opacity duration-1000 active:cursor-grabbing', status === 'ready' ? 'opacity-100' : 'opacity-0')}
+            className={cn(
+              'absolute inset-0 h-full w-full cursor-grab touch-pan-y transition-opacity duration-700 active:cursor-grabbing lg:[mask-image:linear-gradient(transparent,#000_9%,#000_91%,transparent),linear-gradient(90deg,transparent,#000_9%,#000_91%,transparent)] lg:[mask-composite:intersect]',
+              joint && 'max-lg:[mask-image:linear-gradient(transparent,#000_12%,#000_88%,transparent)]',
+              status === 'ready' ? 'opacity-100' : 'opacity-0',
+            )}
           />
+          {status === 'waiting' && (
+            <span aria-hidden="true" className="absolute top-1/2 left-1/2 -mt-5 -ml-5 h-10 w-10 animate-spin rounded-full border-[3px] border-white/15 border-t-sparrow-mint motion-reduce:animate-none" />
+          )}
           {status === 'ready' && (
             <div className="pointer-events-none absolute inset-0 overflow-hidden">
-              <svg aria-hidden="true" className="absolute inset-0 h-full w-full">
+              <svg aria-hidden="true" width="100%" height="100%" className="absolute inset-0">
                 {[0, 1].map((s) => (
-                  <polyline key={s} ref={(n) => void (lines.current[s] = n)} fill="none" stroke="#fff" strokeOpacity="0.5" strokeWidth="1.5" strokeDasharray="2 6" strokeLinecap="round" />
+                  <polyline key={s} ref={(n) => void (lines.current[s] = n)} className={s ? 'max-lg:hidden' : undefined} fill="none" stroke="#fff" strokeOpacity="0.5" strokeWidth="1.5" strokeDasharray="2 6" strokeLinecap="round" />
                 ))}
               </svg>
+              {/* A mouse can use the dot. A finger uses the label beside the body, so taps on the body reach the muscles. */}
               {[0, 1].flatMap((side) =>
                 JOINTS.map((j, i) => (
                   <button
@@ -229,22 +282,35 @@ export function Muscles() {
                     type="button"
                     tabIndex={side ? -1 : undefined}
                     aria-hidden={side ? true : undefined}
+                    aria-label={side ? undefined : `Look closer at the ${j.name}`}
                     aria-pressed={joint === j.name}
                     onClick={() => zoom(j.name)}
-                    className="node group pointer-events-auto absolute top-0 left-0 -mt-[22px] -ml-[22px] flex h-11 w-11 items-center justify-center"
+                    className={cn('node group absolute top-0 left-0 h-0 w-0', side && 'max-lg:hidden')}
                   >
-                    <span className={cn('h-3.5 w-3.5 rounded-full border-2 border-white transition-[background-color,scale] duration-300 group-hover:scale-125', joint === j.name ? 'scale-125 bg-white' : 'bg-sparrow-pine')} />
-                    {side === 0 && <span className="node-label absolute left-9 rounded-full bg-sparrow-ink/75 px-2.5 py-1 text-[13px] font-medium whitespace-nowrap">{j.label}</span>}
+                    <span className="absolute -top-[22px] -left-[22px] flex h-11 w-11 items-center justify-center pointer-fine:pointer-events-auto">
+                      <span className={cn('h-3.5 w-3.5 rounded-full border-2 border-white transition-[background-color,scale] duration-300 group-hover:scale-125', joint === j.name ? 'scale-125 bg-white' : 'bg-sparrow-pine')} />
+                    </span>
+                    {side === 0 && (
+                      <span className={cn('node-label pointer-events-auto absolute -top-[22px] flex h-11 items-center px-2', focus && 'max-lg:pointer-events-none max-lg:opacity-0')}>
+                        <span className="rounded-full bg-sparrow-ink/75 px-2.5 py-1 text-[13px] font-medium whitespace-nowrap">{j.label}</span>
+                      </span>
+                    )}
                   </button>
                 )),
               )}
             </div>
           )}
-          {status === 'failed' && <p className="absolute inset-0 flex items-center justify-center text-white/70">The 3D view needs WebGL, which this browser has turned off.</p>}
+          {(joint || focus) && (
+            <button type="button" onClick={whole} className="absolute top-2 right-5 z-10 min-h-11 rounded-full bg-white/15 px-4 text-sm font-medium backdrop-blur-md transition-colors hover:bg-white/25 sm:right-8 lg:hidden">
+              Whole body
+            </button>
+          )}
+          {status === 'failed' && <p className="absolute inset-0 flex items-center justify-center px-8 text-center text-white/70">The 3D view needs WebGL, which this browser has turned off.</p>}
           <div
-            aria-live="polite"
+            aria-hidden={compact || undefined}
+            aria-live={compact ? undefined : 'polite'}
             className={cn(
-              'pointer-events-none absolute inset-x-5 bottom-2 rounded-2xl bg-white/95 p-4 text-sparrow-ink transition-[opacity,transform] duration-300 sm:inset-x-auto sm:right-4 sm:bottom-auto sm:top-[16%] sm:w-60 xl:-right-6',
+              'pointer-events-none absolute top-[16%] right-4 w-60 rounded-2xl bg-white/95 p-4 text-sparrow-ink transition-[opacity,transform] duration-300 max-lg:hidden xl:-right-6',
               title ? 'opacity-100' : 'translate-y-2 opacity-0',
             )}
           >

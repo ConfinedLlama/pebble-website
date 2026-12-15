@@ -121,14 +121,15 @@ export const JOINT_NAMES = Object.keys(JOINTS) as JointName[]
 export type Projected = { x: number; y: number; front: boolean }
 type Options = {
   canvas: HTMLCanvasElement
+  model: Promise<Response>
   parts: number
   still: boolean
   onHover: (part: number | null) => void
   onFrame: (points: Projected[]) => void
 }
 
-async function load(url: string) {
-  const [buffer] = await Promise.all([fetch(url).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`${r.status} for ${url}`)))), MeshoptDecoder.ready])
+async function load(request: Promise<Response>) {
+  const [buffer] = await Promise.all([request.then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`${r.status} for the body model`)))), MeshoptDecoder.ready])
   const size = new DataView(buffer).getUint32(0, true)
   const header = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, size))) as Header
   const geometry = (l: Layer) => {
@@ -161,8 +162,8 @@ async function load(url: string) {
   return { header, skin: geometry(header.layers.skin), skeleton: geometry(header.layers.skeleton), muscles: geometry(header.layers.muscles) }
 }
 
-export async function createAnatomy({ canvas, parts, still, onHover, onFrame }: Options) {
-  const model = await load('/models/body.bin')
+export async function createAnatomy({ canvas, model: request, parts, still, onHover, onFrame }: Options) {
+  const model = await load(request)
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
   renderer.setClearColor(0, 0)
   const camera = new PerspectiveCamera(26, 1, 0.1, 20)
@@ -266,7 +267,7 @@ export async function createAnatomy({ canvas, parts, still, onHover, onFrame }: 
     view.distance = lerp(view.distance, aim.distance, ease)
     for (let k = 0; k < 3; k++) view.target[k] = lerp(view.target[k], aim.target[k], ease)
     // Keep the whole body in frame on narrow screens.
-    const fit = Math.max(1, 0.5 / camera.aspect)
+    const fit = Math.max(1, 0.5 / camera.aspect) * (width < 1024 && !zoomed ? 0.985 : 1)
     const d = view.distance * (zoomed ? Math.min(fit, 1.15) : fit)
     const [x, y, z] = view.target
     camera.position.set(x + Math.sin(view.yaw) * d, y + d * 0.04, z + Math.cos(view.yaw) * d)

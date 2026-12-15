@@ -6,6 +6,8 @@ import {
   PEBBLE_SILHOUETTE,
   PEBBLE_VIEWBOX,
 } from '@/components/brand/pebble-paths'
+import { PebbleMark } from '@/components/brand/PebbleMark'
+import { COMPACT, useReducedMotion } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
 type Props = {
@@ -21,6 +23,9 @@ type Props = {
   children?: ReactNode
   /** How much page scroll the opening takes, in screen heights. */
   length?: number
+  /** How far through that scroll the window is fully open. The rest holds the finished scene. Phones hold it longer. */
+  openBy?: number
+  openByCompact?: number
   /** The plain ground behind the text, the text colour, and the pebble's colour. */
   ground?: string
   ink?: string
@@ -35,8 +40,10 @@ const smooth = (t: number) => t * t * (3 - 2 * t)
 
 const { width: VW, height: VH } = PEBBLE_VIEWBOX
 const ASPECT = VH / VW
+/** Room around the outline in the mask, because the traced shape touches and slightly crosses its own box. */
+const EDGE = 4
 const SILHOUETTE_URL = `url("data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VW} ${VH}"><path d="${PEBBLE_SILHOUETTE}"/></svg>`,
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-EDGE} ${-EDGE} ${VW + EDGE * 2} ${VH + EDGE * 2}"><path d="${PEBBLE_SILHOUETTE}"/></svg>`,
 )}")`
 
 function setMask(el: HTMLElement, size: string, position: string) {
@@ -60,6 +67,8 @@ export function IrisScroll({
   sceneClassName = '',
   children,
   length = 1.6,
+  openBy = 0.84,
+  openByCompact = 0.62,
   ground = 'var(--sparrow-paper)',
   ink = 'var(--sparrow-ink)',
   mark = 'var(--sparrow-mark)',
@@ -78,10 +87,13 @@ export function IrisScroll({
   const [arrived, setArrived] = useState(false)
   const words = text.split(' ')
   const slot = clamp(at ?? words.length, 0, words.length)
+  const reduced = useReducedMotion()
 
   useEffect(() => {
+    if (reduced) return
     const el = host.current!
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const compactly = matchMedia(COMPACT)
+    const finger = matchMedia('(pointer: coarse)').matches
     let p = 0
     let frame = 0
     let landed = false
@@ -113,12 +125,14 @@ export function IrisScroll({
       const dt = Math.min(0.05, (now - then) / 1000)
       then = now
       const b = el.getBoundingClientRect()
-      const w = window.innerWidth
-      const h = window.innerHeight
+      // The frame's own size, which stays put while Safari's address bar comes and goes.
+      const w = frameRef.current!.clientWidth
+      const h = frameRef.current!.clientHeight
+      const compact = compactly.matches
       const target = clamp(-b.top / Math.max(1, b.height - h), 0, 1)
       const gap = Math.abs(target - p)
-      p = reduced || gap > 0.5 || gap < 0.0001 ? target : p + (target - p) * (1 - Math.exp(-dt * 7))
-      const k = clamp(p / 0.88, 0, 1)
+      p = finger || gap > 0.5 || gap < 0.0001 ? target : p + (target - p) * (1 - Math.exp(-dt * 7))
+      const k = clamp(p / (compact ? openByCompact : openBy), 0, 1)
 
       // Where the pebble sits in the line. The text never moves, only fades, so this is stable.
       const f = frameRef.current!.getBoundingClientRect()
@@ -135,7 +149,12 @@ export function IrisScroll({
       const size = w0 * (wEnd / w0) ** (k * 0.75 + k * k * 0.25)
       const left = xc - PEBBLE_CORE.cx * size
       const top = yc - PEBBLE_CORE.cy * size * ASPECT
-      setMask(layer.current!, `${size.toFixed(2)}px ${(size * ASPECT).toFixed(2)}px`, `${left.toFixed(2)}px ${top.toFixed(2)}px`)
+      const unit = size / VW
+      setMask(
+        layer.current!,
+        `${(size + unit * EDGE * 2).toFixed(2)}px ${(size * ASPECT + unit * EDGE * 2).toFixed(2)}px`,
+        `${(left - unit * EDGE).toFixed(2)}px ${(top - unit * EDGE).toFixed(2)}px`,
+      )
 
       // The mark itself rides on top of the window and cracks open: the halves part along the seam and fade.
       const crack = clamp(k / 0.14, 0, 1)
@@ -155,15 +174,18 @@ export function IrisScroll({
       sc.style.setProperty('--open', smooth(clamp((k - 0.55) / 0.45, 0, 1)).toFixed(4))
       sc.style.transformOrigin = `${xc.toFixed(1)}px ${yc.toFixed(1)}px`
       sc.style.transform = `scale(${(1.28 - 0.28 * (k * 0.6 + m * 0.4)).toFixed(4)})`
-      // The words fade as they are covered: the white copy inside the window first, then the rest.
-      lines.current[0]!.style.opacity = (1 - clamp((k - 0.3) / 0.4, 0, 1)).toFixed(3)
-      lines.current[1]!.style.opacity = (1 - clamp((k - 0.2) / 0.35, 0, 1)).toFixed(3)
+      // On a small screen the window starts as a plain shape, and what is inside arrives once there is room for it.
+      sc.style.setProperty('--inside', compact ? smooth(clamp((k - 0.45) / 0.2, 0, 1)).toFixed(3) : '1')
+      // The words fade as they are covered: the white copy inside the window first, then the rest. A small
+      // screen has no room for both, so there the line simply leaves early.
+      lines.current[0]!.style.opacity = (1 - (compact ? clamp((k - 0.05) / 0.25, 0, 1) : clamp((k - 0.3) / 0.4, 0, 1))).toFixed(3)
+      lines.current[1]!.style.opacity = compact ? '0' : (1 - clamp((k - 0.2) / 0.35, 0, 1)).toFixed(3)
       hint.current!.style.opacity = (0.75 * (1 - clamp(p / 0.05, 0, 1))).toFixed(3)
 
-      if (!landed && p > 0.93) {
+      if (!landed && k >= 0.97) {
         landed = true
         setArrived(true)
-      } else if (landed && p < 0.88) {
+      } else if (landed && k < 0.9) {
         landed = false
         setArrived(false)
       }
@@ -180,7 +202,10 @@ export function IrisScroll({
       removeEventListener('scroll', wake)
       removeEventListener('resize', wake)
     }
-  }, [text, slot])
+  }, [text, slot, reduced, openBy, openByCompact])
+
+  // Tell the navigation bar when the dark scene has reached it.
+  useEffect(() => void dispatchEvent(new Event('backdrop')), [arrived])
 
   // An empty space the size of the mark. The mark is drawn on its own layer, measured from this.
   const space = (copy: number) => (
@@ -199,11 +224,11 @@ export function IrisScroll({
         lines.current[copy] = node
       }}
       aria-hidden={copy === 1 || undefined}
-      className="absolute inset-0 flex items-center justify-center px-[6vw] text-center"
+      className="absolute inset-x-0 top-0 flex h-svh items-center justify-center px-5 text-center lg:px-[6vw]"
       style={{ color: copy === 0 ? ink : '#ffffff' }}
     >
       <span
-        className="max-w-[15ch] text-[clamp(2.6rem,7vw,7rem)] leading-[1.02] tracking-[-0.05em] text-balance"
+        className="max-w-[15ch] text-[clamp(2.375rem,11vw,3.25rem)] leading-[1.02] sm:text-[clamp(2.6rem,7vw,7rem)] tracking-[-0.05em] text-balance"
         style={{ fontWeight: weight }}
       >
         {words.map((word, i) => (
@@ -240,13 +265,31 @@ export function IrisScroll({
     WebkitMaskSize: '0px 0px',
   }
 
+  // Without motion: the line, then the finished scene, one after the other.
+  if (reduced) {
+    return (
+      <section className={className}>
+        <p className="mx-auto max-w-[15ch] px-5 py-24 text-center text-[clamp(2.375rem,7vw,7rem)] leading-[1.05] tracking-[-0.05em]" style={{ color: ink, fontWeight: weight }}>
+          {words.slice(0, slot).join(' ')} <PebbleMark className="inline-block h-[0.66em] w-auto align-[-0.04em]" style={{ color: mark }} /> {words.slice(slot).join(' ')}
+        </p>
+        <div data-nav="dark" className="relative h-svh overflow-hidden">
+          <div className={cn('absolute inset-0', sceneClassName)} style={{ '--open': 1, '--inside': 1 } as CSSProperties}>
+            {scene}
+          </div>
+          <div className="absolute inset-0">{children}</div>
+        </div>
+      </section>
+    )
+  }
+
   return (
     <section
       ref={host}
+      data-nav={arrived ? 'dark' : undefined}
       className={cn('relative', className)}
-      style={{ height: `${(length + 1) * 100}svh`, background: ground }}
+      style={{ height: `calc(${length * 100}svh + 100lvh)`, background: ground }}
     >
-      <div ref={frameRef} className="sticky top-0 h-svh overflow-hidden">
+      <div ref={frameRef} className="sticky top-0 h-lvh overflow-hidden">
         {line(0)}
         <div ref={layer} className="iris-open absolute inset-0" style={maskBase}>
           <div ref={sceneRef} className={cn('absolute inset-0 will-change-transform', sceneClassName)}>
@@ -277,7 +320,7 @@ export function IrisScroll({
         <p
           ref={hint}
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-[5vh] left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 text-[14px] font-medium"
+          className="pointer-events-none absolute top-[calc(95svh-3rem)] left-1/2 flex short:hidden -translate-x-1/2 flex-col items-center gap-2 text-[14px] font-medium"
           style={{ color: ink, opacity: 0.75 }}
         >
           Scroll
@@ -286,7 +329,7 @@ export function IrisScroll({
         <div
           data-arrived={arrived}
           inert={!arrived}
-          className="iris-outro pointer-events-none absolute inset-0 z-10 [&_a,&_button]:pointer-events-auto"
+          className="iris-outro pointer-events-none absolute inset-x-0 top-0 z-10 h-svh [&_a,&_button]:pointer-events-auto"
         >
           {children}
         </div>
@@ -306,9 +349,10 @@ export function IrisScroll({
         .iris-outro[data-arrived="true"] :is(h2, h3, p, a, button) { transform: none; opacity: 1; }
         .iris-outro[data-arrived="true"] :is(p) { transition-delay: 0.2s; }
         .iris-outro[data-arrived="true"] :is(a, button) { transition-delay: 0.32s; }
-        @media (prefers-reduced-motion: reduce) {
-          .iris-rise, .iris-open, .iris-pebble-pop, .iris-nudge { animation: none; }
-          .iris-outro, .iris-outro * { transition: none !important; }
+        @media (width < 64rem) {
+          .iris-outro, .iris-outro :is(h2, h3, p, a, button) { transition-duration: 0.45s; }
+          .iris-outro :is(h2, h3, p, a, button) { transform: translateY(14px); }
+          .iris-outro[data-arrived="true"] :is(p, a, button) { transition-delay: 0.07s; }
         }
       `}</style>
     </section>
