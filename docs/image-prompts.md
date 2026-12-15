@@ -28,7 +28,7 @@ Place: behind the phone in the pebble reveal. Size: 2880 x 1800, landscape.
 
 > A woman in her late fifties doing a bodyweight squat in a bright Singapore apartment living room, seen exactly from the side, full body in frame, arms reaching forward, feet flat, wearing a plain pine green t-shirt and grey leggings. A phone stands propped on a low wooden stool in front of her. She is on the right third, the left half is an empty pale wall.
 
-The exact side view matters: the site's figure is side-on, so the overlay will line up.
+The exact side view matters, so joint markers can be drawn over it later.
 
 ## 2. For clinics: the physiotherapist
 

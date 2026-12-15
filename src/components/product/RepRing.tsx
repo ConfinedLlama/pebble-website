@@ -44,7 +44,7 @@ export function RepRing({ ref, angles, dark = false, label = 'Knee angle', class
         <circle ref={arc} cx="100" cy="100" r="86" fill="none" strokeWidth="21" strokeLinecap="round" pathLength="100" className="rep-ring-arc" style={{ strokeDasharray: 100, strokeDashoffset: 100 - f * 100 }} />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <p className="tnum relative text-[27cqw] leading-none font-semibold tracking-[-0.055em]">
+        <p className="tnum relative -translate-x-[2.5cqw] text-[25cqw] leading-none font-semibold tracking-[-0.055em]">
           <span ref={number}>{Math.round(angles.knee)}</span>
           <span className="absolute left-full">°</span>
         </p>

@@ -25,6 +25,12 @@ export function Footer() {
             {contact.email}
           </a>
         </div>
+        <p className="mt-4 max-w-[80ch] text-xs leading-relaxed">
+          Anatomy model adapted from{' '}
+          <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html" className="underline underline-offset-2 hover:text-sparrow-ink">BodyParts3D</a>, &copy; The Database Center for Life Science,{' '}
+          <a href="https://creativecommons.org/licenses/by/4.0/" className="underline underline-offset-2 hover:text-sparrow-ink">CC BY 4.0</a>, by way of{' '}
+          <a href="https://github.com/Nirmitee-tech/human-autonomy" className="underline underline-offset-2 hover:text-sparrow-ink">Human Autonomy</a>. Simplified and recoloured.
+        </p>
       </Container>
     </footer>
   )

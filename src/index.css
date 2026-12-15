@@ -202,18 +202,20 @@
 }
 
 /* Rows of cards that swipe sideways on phones. */
-.swipe {
-  display: flex;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-.swipe::-webkit-scrollbar {
-  display: none;
-}
-.swipe > * {
-  scroll-snap-align: center;
-  flex: none;
+@layer components {
+  .swipe {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .swipe::-webkit-scrollbar {
+    display: none;
+  }
+  .swipe > * {
+    scroll-snap-align: center;
+    flex: none;
+  }
 }
 
 /* The slider in the movement lab. */
@@ -251,5 +253,22 @@
   box-shadow: 0 2px 10px rgb(0 0 0 / 0.35);
 }
 #for-patients :focus-visible {
+  outline-color: var(--sparrow-mint);
+}
+
+/* Joints marked on the anatomy diagram. Those on the far side of the body step back. */
+.node {
+  transition: opacity 0.4s;
+}
+.node[data-front='false'] {
+  opacity: 0.35;
+}
+.node[data-front='false'] .node-label {
+  opacity: 0;
+}
+.node-label {
+  transition: opacity 0.4s;
+}
+#muscles :focus-visible {
   outline-color: var(--sparrow-mint);
 }

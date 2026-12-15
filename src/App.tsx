@@ -2,6 +2,7 @@ import { ForClinics } from '@/components/home/ForClinics'
 import { Hero } from '@/components/home/Hero'
 import { HowItWorks } from '@/components/home/HowItWorks'
 import { MovementLab } from '@/components/home/MovementLab'
+import { Muscles } from '@/components/home/Muscles'
 import { PebbleReveal } from '@/components/home/PebbleReveal'
 import { Technology } from '@/components/home/Technology'
 import { WeekGap } from '@/components/home/WeekGap'
@@ -14,6 +15,7 @@ export default function App() {
       <Hero />
       <PebbleReveal />
       <WeekGap />
+      <Muscles />
       <HowItWorks />
       <MovementLab />
       <ForClinics />

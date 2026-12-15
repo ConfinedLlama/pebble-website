@@ -59,6 +59,16 @@ Animations stop off screen, and `prefers-reduced-motion` shows each section in i
 **The pebble reveal** (`src/components/ui/iris-scroll.tsx`).
 Scrolling cracks the mark open and grows a pebble-shaped window from it, using a mask made from `src/components/brand/pebble-paths.ts`.
 
+**The muscle diagram** (`src/components/anatomy`, `src/components/home/Muscles.tsx`).
+A three.js scene with 300 or so named muscles that can be hovered, tapped and lit by exercise.
+All muscles are one mesh, with a small texture holding how lit each one is, and the fibres are drawn in the shader.
+The scene and its model load only when the section is near, and draw only while it is on screen.
+The exercises, the muscles they light and the notes about each group are in `exercises.ts`.
+Have a physiotherapist check that file.
+
+The model is `public/models/body.bin`, built by `tools/build-anatomy.mjs` from [Human Autonomy](https://github.com/Nirmitee-tech/human-autonomy).
+Its data comes from BodyParts3D under CC BY 4.0, which requires the credit in the footer. Do not remove it.
+
 All people and numbers in the previews are invented sample data in `src/components/product/sample.ts`.
 Suggested photography is in `docs/image-prompts.md`.
 
