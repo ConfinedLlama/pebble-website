@@ -112,7 +112,7 @@
   text-wrap: balance;
 }
 @utility t-title {
-  font-size: clamp(2.25rem, 5vw, 4rem);
+  font-size: clamp(2.5rem, 5vw, 4rem);
   line-height: 1.04;
   letter-spacing: -0.04em;
   font-weight: 600;
@@ -175,6 +175,45 @@
   .word > span {
     animation: none;
   }
+}
+
+/* The ring that closes on a good rep. */
+.rep-ring-track {
+  stroke: var(--sparrow-mist);
+}
+.rep-ring-arc {
+  stroke: var(--sparrow-pine);
+  transition: stroke 0.35s;
+}
+.rep-ring-dark .rep-ring-track {
+  stroke: rgb(255 255 255 / 0.1);
+}
+.rep-ring-dark .rep-ring-arc {
+  stroke: var(--sparrow-seafoam);
+}
+.rep-ring[data-state='closed'] .rep-ring-arc {
+  stroke: #17a37f;
+}
+.rep-ring-dark[data-state='closed'] .rep-ring-arc {
+  stroke: #7df0c8;
+}
+.rep-ring[data-state='warn'] .rep-ring-arc {
+  stroke: #ffb84d;
+}
+
+/* Rows of cards that swipe sideways on phones. */
+.swipe {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.swipe::-webkit-scrollbar {
+  display: none;
+}
+.swipe > * {
+  scroll-snap-align: center;
+  flex: none;
 }
 
 /* The slider in the movement lab. */

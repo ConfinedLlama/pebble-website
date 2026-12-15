@@ -1,5 +1,5 @@
-import { useRef, useState, type PointerEvent } from 'react'
-import { PoseFigure, type FigureHandle } from '@/components/product/PoseFigure'
+import { useRef, useState, type ReactNode } from 'react'
+import { RepRing, type RingHandle } from '@/components/product/RepRing'
 import { Container } from '@/components/ui/Container'
 import { Reveal } from '@/components/ui/Reveal'
 import { Segmented } from '@/components/ui/Segmented'
@@ -23,11 +23,10 @@ const facts = [
   { title: 'Nothing to wear', body: 'A phone camera and enough floor space. No straps or sensors.' },
 ]
 
-/** A squat the visitor controls. The angle, cue and count all run on the engine in lib/pose.ts. */
+/** A squat the visitor controls. The ring, cue and count all run on the engine in lib/pose.ts. */
 export function MovementLab() {
   const root = useRef<HTMLDivElement>(null)
-  const figure = useRef<FigureHandle>(null)
-  const angle = useRef<HTMLSpanElement>(null)
+  const ring = useRef<RingHandle>(null)
   const trunk = useRef<HTMLSpanElement>(null)
   const trace = useRef<SVGPolylineElement>(null)
   const slider = useRef<HTMLInputElement>(null)
@@ -35,7 +34,6 @@ export function MovementLab() {
   const since = useRef(0)
   const depth = useRef({ now: 0, target: 0 })
   const tilt = useRef(0)
-  const drag = useRef<{ y: number; from: number } | null>(null)
   const state = useRef<RepState>(newRepState())
   const reduced = useReducedMotion()
 
@@ -50,8 +48,7 @@ export function MovementLab() {
     d.now = lerp(d.now, d.target, 1 - Math.exp(-dt * 16))
     tilt.current = lerp(tilt.current, form === 'lean' ? 1 : 0, 1 - Math.exp(-dt * 6))
     const pose = squatPose(d.now, tilt.current)
-    figure.current?.draw(pose)
-    angle.current!.textContent = String(Math.round(pose.angles.knee))
+    ring.current?.draw(pose.angles)
     trunk.current!.textContent = String(Math.round(pose.angles.trunk))
     if (auto) slider.current!.value = String(Math.round(d.now * 100))
 
@@ -75,19 +72,6 @@ export function MovementLab() {
     setAuto(false)
     depth.current.target = clamp(value)
   }
-  // A mouse can also pull the figure itself. Touch is left alone so it never traps the page's scroll.
-  const onDown = (e: PointerEvent) => {
-    if (e.pointerType === 'touch') return
-    e.currentTarget.setPointerCapture(e.pointerId)
-    drag.current = { y: e.clientY, from: depth.current.now }
-    take(depth.current.now)
-  }
-  const onMove = (e: PointerEvent) => {
-    if (!drag.current) return
-    const v = clamp(drag.current.from + (e.clientY - drag.current.y) / 170)
-    take(v)
-    slider.current!.value = String(Math.round(v * 100))
-  }
   const reset = () => {
     state.current = newRepState()
     setReps([])
@@ -95,28 +79,22 @@ export function MovementLab() {
 
   const recent = reps.slice(-12)
   return (
-    <section id="for-patients" className="bg-sparrow-ink py-24 text-white sm:py-36">
+    <section id="for-patients" className="bg-sparrow-ink py-20 text-white sm:py-36">
       <Container>
         <Reveal>
           <h2 className="t-title max-w-[14ch] text-white">Like having someone in the room.</h2>
           <p className="t-lead mt-5 max-w-[44ch] text-white/70">
-            Use the slider to squat. Every number here is worked out live from the figure's joints.
+            Move the slider to squat. Reach the right depth and the ring closes.
           </p>
         </Reveal>
 
-        <div ref={root} className="mt-12 grid gap-4 sm:mt-16 lg:grid-cols-[1.25fr_1fr]">
-          <div className="relative flex flex-col rounded-[2rem] bg-[radial-gradient(ellipse_at_50%_30%,#1d4a3f,#12362e_75%)] p-5 [--fig-body:#2d6253] [--fig-joint:#0e2a24] [--fig-line:var(--sparrow-mint)] sm:p-8">
-            <p aria-hidden="true" className={cn('mb-4 text-xl font-semibold tracking-[-0.02em] transition-colors duration-300 lg:hidden', TONES[cue.tone])}>
-              {cue.text}
-            </p>
-            <div
-              onPointerDown={onDown}
-              onPointerMove={onMove}
-              onPointerUp={() => (drag.current = null)}
-              onPointerCancel={() => (drag.current = null)}
-              className="relative flex-1 cursor-grab select-none active:cursor-grabbing max-lg:mx-auto max-lg:w-[74%]"
-            >
-              <PoseFigure ref={figure} pose={squatPose(0)} className="mx-auto h-[clamp(260px,44svh,440px)] max-w-full" />
+        <div ref={root} className="mt-9 grid gap-3 sm:mt-16 lg:gap-4 lg:grid-cols-[1.25fr_1fr]">
+          <div className="flex flex-col rounded-[2rem] bg-white/[0.07] p-6 sm:p-9">
+            <div className="flex flex-1 flex-col items-center justify-center">
+              <RepRing ref={ring} angles={squatPose(0).angles} dark className="w-[min(62vw,36svh,340px)]" />
+              <p aria-live={auto ? 'off' : 'polite'} className={cn('t-tile mt-6 text-center transition-colors duration-300', TONES[cue.tone])}>
+                {cue.text}
+              </p>
             </div>
             <label className="mt-5 block text-sm text-white/70">
               Squat depth
@@ -140,34 +118,19 @@ export function MovementLab() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-4 lg:grid-rows-[auto_1fr_auto]">
             <Tile className="col-span-2 max-lg:hidden">
-              <p className="text-sm text-white/70">Right now</p>
-              <p
-                aria-live={auto ? 'off' : 'polite'}
-                className={cn('t-tile mt-2 transition-colors duration-300', TONES[cue.tone])}
-              >
-                {cue.text}
-              </p>
-            </Tile>
-            <Tile>
-              <p className="text-sm text-white/70">Knee</p>
-              <p className="tnum mt-1 text-[clamp(2.5rem,5vw,3.75rem)] leading-none font-semibold tracking-[-0.04em]">
-                <span ref={angle}>176</span>°
-              </p>
-            </Tile>
-            <Tile>
-              <p className="text-sm text-white/70">Trunk</p>
+              <p className="text-sm text-white/70">Trunk lean</p>
               <p className="tnum mt-1 text-[clamp(2.5rem,5vw,3.75rem)] leading-none font-semibold tracking-[-0.04em]">
                 <span ref={trunk}>4</span>°
               </p>
             </Tile>
-            <Tile className="col-span-2">
+            <Tile className="col-span-2 flex flex-col max-lg:hidden">
               <div className="flex justify-between text-sm text-white/70">
                 <span>Knee angle, last 5 seconds</span>
                 <span>Target {LIMITS.target}°</span>
               </div>
-              <svg aria-hidden="true" viewBox={`0 0 ${TRACE.w} ${TRACE.h}`} preserveAspectRatio="none" className="mt-4 h-24 w-full overflow-visible">
+              <svg aria-hidden="true" viewBox={`0 0 ${TRACE.w} ${TRACE.h}`} preserveAspectRatio="none" className="mt-4 min-h-24 w-full flex-1 overflow-visible">
                 <line x1="0" x2={TRACE.w} y1={traceY(LIMITS.target)} y2={traceY(LIMITS.target)} stroke="#fff" strokeOpacity="0.3" strokeDasharray="3 5" vectorEffect="non-scaling-stroke" />
                 <polyline ref={trace} fill="none" stroke="var(--sparrow-mint)" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
               </svg>
@@ -209,6 +172,6 @@ export function MovementLab() {
   )
 }
 
-function Tile({ className, children }: { className?: string; children: React.ReactNode }) {
+function Tile({ className, children }: { className?: string; children: ReactNode }) {
   return <div className={cn('rounded-[1.6rem] bg-white/[0.07] p-5 sm:p-6', className)}>{children}</div>
 }

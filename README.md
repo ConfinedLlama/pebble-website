@@ -41,7 +41,7 @@ The Mint tokens are also available directly, for example `bg-sparrow-paper` or `
 | Folder | What is in it |
 |---|---|
 | `src/components/home`, `about` | One file per section, in the order `App.tsx` and `AboutPage.tsx` list them |
-| `src/components/product` | The movement figure, the phone and the dashboard, drawn in code |
+| `src/components/product` | The rep ring, the phone and the dashboard, drawn in code |
 | `src/components/layout` | Navigation, footer, closing call to action, page shell |
 | `src/components/ui` | Shared parts: buttons, chart, segmented control, headline, reveals |
 | `src/lib` | The engines: `pose.ts`, `motion.ts`, `curve.ts` |

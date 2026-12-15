@@ -11,13 +11,13 @@ import { cn } from '@/lib/utils'
 /** Four small tools, each one usable, each showing a single thing the dashboard is for. */
 export function ForClinics() {
   return (
-    <section id="for-clinics" className="bg-white py-24 sm:py-36">
+    <section id="for-clinics" className="bg-white py-20 sm:py-36">
       <Container>
         <Reveal>
           <h2 className="t-title max-w-[13ch] text-sparrow-ink">See the other six days of the week.</h2>
           <p className="t-lead mt-5 max-w-[42ch] text-sparrow-slate">You no longer have to ask patients how their home rehab went.</p>
         </Reveal>
-        <div className="mt-12 grid gap-4 sm:mt-16 lg:grid-cols-12">
+        <div className="mt-9 grid gap-3 sm:mt-16 lg:gap-4 lg:grid-cols-12">
           <Tile className="lg:col-span-5" title="Your caseload on one screen" body="See who is keeping up and who has gone quiet.">
             <Caseload />
           </Tile>

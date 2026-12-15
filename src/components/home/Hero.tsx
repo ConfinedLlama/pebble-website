@@ -13,6 +13,7 @@ export function Hero() {
   const stage = useRef<HTMLDivElement>(null)
   const screen = useRef<HTMLDivElement>(null)
   const phone = useRef<HTMLDivElement>(null)
+  const lead = useRef<HTMLDivElement>(null)
   const reduced = useReducedMotion()
 
   useScrollProgress(
@@ -21,6 +22,7 @@ export function Hero() {
     (p) => {
       const k = smooth(range(p, 0.25, 0.85))
       screen.current!.style.transform = `perspective(1800px) rotateX(${(22 * (1 - k)).toFixed(2)}deg) scale(${(0.92 + 0.08 * k).toFixed(4)})`
+      lead.current!.style.transform = `translateY(${(64 * (1 - k)).toFixed(1)}px)`
       phone.current!.style.transform = `translateY(${(90 * (1 - k)).toFixed(1)}px)`
     },
     !reduced,
@@ -43,8 +45,13 @@ export function Hero() {
         </Reveal>
       </Container>
 
-      <div ref={stage} className="mx-auto mt-14 max-w-[1360px] sm:mt-20 sm:px-6">
-        <div className="sparrow-mint-bg px-4 pt-10 pb-12 sm:rounded-[2.75rem] sm:px-10 sm:pt-16 sm:pb-20">
+      <div ref={stage} className="mx-auto mt-12 max-w-[1360px] px-3 sm:mt-20 sm:px-6">
+        <div className="sparrow-mint-bg overflow-hidden rounded-[2.25rem] md:hidden">
+          <div ref={lead} className="flex h-[480px] justify-center pt-10 will-change-transform">
+            <LivePhone className="shrink-0 self-start" />
+          </div>
+        </div>
+        <div className="sparrow-mint-bg rounded-[2.75rem] px-10 pt-16 pb-20 max-md:hidden">
           <div className="relative mx-auto max-w-[1120px]">
             <div ref={screen} className="origin-top will-change-transform xl:mr-[232px]">
               <ProductDashboard />
@@ -54,7 +61,7 @@ export function Hero() {
             </div>
           </div>
         </div>
-        <p className="mt-4 px-5 text-center text-sm text-sparrow-slate">Try it: choose a patient, or move across the chart. Sample data.</p>
+        <p className="mt-4 text-center text-sm text-sparrow-slate max-md:hidden">Try it: choose a patient, or move across the chart. Sample data.</p>
       </div>
     </section>
   )

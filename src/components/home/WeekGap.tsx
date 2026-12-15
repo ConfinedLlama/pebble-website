@@ -32,7 +32,7 @@ export function WeekGap() {
   )
 
   return (
-    <section ref={section} className={reduced ? 'py-28' : 'h-[260svh]'} style={{ '--t': 0 } as CSSProperties}>
+    <section ref={section} className={reduced ? 'py-28' : 'h-[190svh] md:h-[260svh]'} style={{ '--t': 0 } as CSSProperties}>
       <div className={cn('flex flex-col justify-center', !reduced && 'sticky top-0 h-svh pt-13')}>
         <Container>
           <h2 className="t-title text-sparrow-ink">
