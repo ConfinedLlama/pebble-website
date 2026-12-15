@@ -44,9 +44,7 @@ export function WeekGap() {
             </span>
           </h2>
           <svg aria-hidden="true" className="absolute h-0 w-0">
-            <symbol id="week-pebble" viewBox={`0 0 ${width} ${height}`}>
-              <path d={PEBBLE_SILHOUETTE} />
-            </symbol>
+            <path id="week-pebble" d={PEBBLE_SILHOUETTE} />
           </svg>
           <div aria-hidden="true" className="mt-[4svh] grid grid-cols-12 gap-[clamp(3px,0.6vw,9px)] md:grid-cols-24">
             {Array.from({ length: HOURS }, (_, i) => {
@@ -54,9 +52,10 @@ export function WeekGap() {
               return (
                 <svg
                   key={i}
-                  className={since ? 'text-sparrow-seafoam' : 'scale-125 text-sparrow-pine'}
+                  // Safari gives an SVG without a width and a viewBox its default 300 by 150 pixels.
+                  viewBox={`0 0 ${width} ${height}`}
+                  className={cn('block h-auto w-full min-w-0', since ? 'text-sparrow-seafoam' : 'scale-125 text-sparrow-pine')}
                   style={{
-                    aspectRatio: `${width} / ${height}`,
                     rotate: `${((i * 47) % 41) - 20}deg`,
                     opacity: since ? `clamp(0.16, calc((var(--t) * 1.06 - ${(since / HOURS).toFixed(4)}) * 22), 1)` : 1,
                   }}
