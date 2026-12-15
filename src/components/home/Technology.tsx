@@ -132,8 +132,9 @@ export function Technology() {
     return () => on.disconnect()
   }, [status])
 
+  // Links to this section land a little way in, where it is pinned and the joints have been found.
   return (
-    <section ref={section} id="technology" data-nav="dark" className={cn('bg-sparrow-ink text-white', reduced ? 'py-24' : 'h-[260svh] lg:h-[360svh]')}>
+    <section ref={section} id="technology" data-nav="dark" className={cn('bg-sparrow-ink text-white', reduced ? 'py-24' : 'h-[260svh] scroll-mt-[calc(-45svh-3.25rem)] lg:h-[360svh] lg:scroll-mt-[calc(-65svh-3.25rem)]')}>
       <div className={cn('relative', !reduced && 'sticky top-0 flex h-svh flex-col overflow-hidden pt-13')}>
         <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_80%_45%_at_50%_36%,#1b4a3e,transparent_72%)] lg:bg-[radial-gradient(ellipse_50%_60%_at_70%_50%,#1b4a3e,transparent_72%)] short:bg-[radial-gradient(ellipse_50%_70%_at_74%_50%,#1b4a3e,transparent_72%)]" />
         <Container className="relative grid min-h-0 flex-1 items-center gap-x-10 gap-y-3 pt-2 pb-7 max-lg:grid-rows-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:py-6 short:grid-cols-2 short:grid-rows-[minmax(0,1fr)] short:py-3">

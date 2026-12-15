@@ -57,7 +57,13 @@ All scroll-linked sections share one listener and one animation frame, read ever
 Animations stop off screen, and `prefers-reduced-motion` shows each section in its finished state.
 
 **The pebble reveal** (`src/components/ui/iris-scroll.tsx`).
-Scrolling cracks the mark open and grows a pebble-shaped window from it, using a mask made from `src/components/brand/pebble-paths.ts`.
+Scrolling cracks the mark open and grows a pebble-shaped window from it.
+The scene behind is drawn once, and a canvas in front of it redraws only the pebble-shaped hole, using `src/components/brand/pebble-paths.ts`.
+Nothing inside the scene moves until the window is fully open, which is what keeps it smooth on phones.
+
+**The squatting body** (`src/components/home/Technology.tsx`, `src/components/anatomy/rig.ts`).
+The same model as the muscle diagram, bent in the shader and driven by scroll.
+The joint markers are placed by the same rules that bend the body, and `rig.test.ts` checks the knee against the movement engine.
 
 **The muscle diagram** (`src/components/anatomy`, `src/components/home/Muscles.tsx`).
 A three.js scene with 300 or so named muscles that can be hovered, tapped and lit by exercise.
