@@ -151,6 +151,8 @@ export function IrisScroll({
       // A counter-zoom: the scene eases back as the window opens, about the window's own centre, so it
       // reads as a window opening onto the scene rather than the scene being blown up.
       const sc = sceneRef.current!
+      // The scene can move with the opening too, through --open.
+      sc.style.setProperty('--open', smooth(clamp((k - 0.55) / 0.45, 0, 1)).toFixed(4))
       sc.style.transformOrigin = `${xc.toFixed(1)}px ${yc.toFixed(1)}px`
       sc.style.transform = `scale(${(1.28 - 0.28 * (k * 0.6 + m * 0.4)).toFixed(4)})`
       // The words fade as they are covered: the white copy inside the window first, then the rest.

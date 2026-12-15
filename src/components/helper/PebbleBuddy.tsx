@@ -61,7 +61,8 @@ export function PebbleBuddy({ mood = 'idle', track = false, className }: Props) 
       className={cn('pebble-buddy overflow-visible', className)}
     >
       <g className="pebble-buddy-body">
-        <path d={PEBBLE_SILHOUETTE} fill="var(--sparrow-pine)" />
+        {/* the pale edge keeps Pebble visible on dark sections */}
+        <path d={PEBBLE_SILHOUETTE} fill="var(--sparrow-pine)" stroke="#fff" strokeWidth="26" strokeLinejoin="round" paintOrder="stroke" />
         {/* soft shine, top left */}
         <ellipse cx="250" cy="170" rx="120" ry="62" transform="rotate(-28 250 170)" fill="var(--sparrow-mint)" opacity="0.28" />
         {/* cheeks */}

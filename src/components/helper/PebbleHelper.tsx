@@ -112,6 +112,13 @@ export function PebbleHelper() {
     writeStore(TEASED_KEY, true)
   }, [])
 
+  // It leaves by itself if nobody answers.
+  useEffect(() => {
+    if (!teaser) return
+    const t = setTimeout(dismissTeaser, 9000)
+    return () => clearTimeout(t)
+  }, [teaser, dismissTeaser])
+
   const openPanel = () => {
     dismissTeaser()
     setOpen(true)
@@ -343,7 +350,7 @@ export function PebbleHelper() {
 
       {/* The hello bubble */}
       {teaser && !open && (
-        <div className="pebble-teaser fixed right-5 bottom-[6.25rem] z-[60] flex max-w-[15rem] items-start gap-2 rounded-2xl rounded-br-md bg-white py-3 pr-2 pl-4 text-sm font-medium text-sparrow-ink shadow-[0_18px_40px_-18px_rgba(14,42,36,0.5)] ring-1 ring-sparrow-line">
+        <div className="pebble-teaser max-sm:hidden fixed right-5 bottom-[6.25rem] z-[60] flex max-w-[15rem] items-start gap-2 rounded-2xl rounded-br-md bg-white py-3 pr-2 pl-4 text-sm font-medium text-sparrow-ink shadow-[0_18px_40px_-18px_rgba(14,42,36,0.5)] ring-1 ring-sparrow-line">
           <button type="button" onClick={openPanel} className="text-left">
             Hi! I'm Pebble. Got a question? Ask me.
           </button>
@@ -369,7 +376,7 @@ export function PebbleHelper() {
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         className={cn(
-          'pebble-launcher group fixed right-5 bottom-5 z-[60] h-[4.5rem] w-[4.5rem] rounded-full focus-visible:outline-offset-4',
+          'pebble-launcher group fixed right-3 bottom-3 sm:right-5 sm:bottom-5 z-[60] h-13 w-13 sm:h-[4.5rem] sm:w-[4.5rem] rounded-full focus-visible:outline-offset-4',
           open && 'max-sm:hidden',
         )}
       >
