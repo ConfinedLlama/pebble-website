@@ -88,5 +88,4 @@ Run `npm test` for the engine tests (Node 22.18 or newer).
 ## Before this goes public
 
 - [ ] Confirm the address in `src/config/site.js` is a monitored inbox. Every call to action emails it.
-- [ ] Add founder bios, photos and LinkedIn links in the same file.
 - [ ] Add privacy and terms pages.

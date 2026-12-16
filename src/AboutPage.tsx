@@ -1,6 +1,5 @@
 import { links } from '@/config/site.js'
 import { Roadmap } from '@/components/about/Roadmap'
-import { Team } from '@/components/about/Team'
 import { Closing } from '@/components/layout/Closing'
 import { Page } from '@/components/layout/Page'
 import { Container } from '@/components/ui/Container'
@@ -44,7 +43,6 @@ export default function AboutPage() {
         </Container>
       </section>
       <Roadmap />
-      <Team />
       <Closing title="Help us shape it." body="If you run a practice and have views on what this should do, we want to hear them." action="Email us" href={links.feedback} />
     </Page>
   )

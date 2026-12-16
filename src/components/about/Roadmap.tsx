@@ -10,13 +10,13 @@ const stages = [
   { when: 'After that', title: 'More movements, chosen with clinics', body: 'The exercises physiotherapists prescribe, in the order clinics need them.' },
 ]
 
-/** The plan as a path. The line draws itself and each pebble fills as it is reached. */
+/** The plan as a path. The line draws itself and each pebble fills as it is reached. The closing section below shares its colour and supplies the gap. */
 export function Roadmap() {
   const list = useRef<HTMLOListElement>(null)
   const reduced = useReducedMotion()
   useScrollProgress(list, 'pass', (p) => list.current!.style.setProperty('--t', String(range(p, 0.18, 0.55))), !reduced)
   return (
-    <section className="bg-sparrow-paper py-14 sm:py-36">
+    <section className="bg-sparrow-paper pt-14 sm:pt-36">
       <Container>
         <Reveal>
           <h2 className="t-title max-w-[14ch] text-sparrow-ink">What we are building, in order.</h2>

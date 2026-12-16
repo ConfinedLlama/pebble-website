@@ -1,4 +1,4 @@
-/* Everything that changes without touching a component: contact, navigation, people. */
+/* Everything that changes without touching a component: contact and navigation. */
 
 export const contact = {
   email: 'jordon.lye@rehabflows.com', // TODO: confirm this inbox is monitored
@@ -18,12 +18,4 @@ export const nav = [
   { label: 'For clinics', href: '/#for-clinics' },
   { label: 'Technology', href: '/#technology' },
   { label: 'About', href: '/about/' },
-]
-
-/** bio, photo and linkedin are optional. Import photos from src/assets at the top of this file. */
-export const founders = [
-  { name: 'Jordon Lye', role: 'Founder', bio: '', photo: null, linkedin: '' },
-  { name: 'Kaiser Ho', role: 'Co-founder', bio: '', photo: null, linkedin: '' },
-  { name: 'Aidan', role: 'Co-founder', bio: '', photo: null, linkedin: '' },
-  { name: 'Kai Jin', role: 'Co-founder', bio: '', photo: null, linkedin: '' },
 ]

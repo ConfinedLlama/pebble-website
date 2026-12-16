@@ -56,12 +56,6 @@ Place: the About page opening. Size: 2880 x 1600, landscape.
 
 > A small balanced stack of three smooth river pebbles in pale sage, seafoam and grey-blue on wet sand at dawn, very shallow depth of field, vast empty pale sky above, still water.
 
-## 6. Team portraits
-
-Use real photos of the founders, not generated ones.
-Ask for a head-and-shoulders photo against a plain pale wall, in window light, at least 1000 pixels square.
-The About page cuts them to the pebble shape by itself: add them to `founders` in `src/config/site.js`.
-
 ## Choosing and preparing
 
 - Reject anything with odd hands, an impossible knee or foot position, or a bent floor line. Physiotherapists will notice a wrong squat before anything else.
